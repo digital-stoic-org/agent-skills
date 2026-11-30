@@ -1,6 +1,6 @@
 {
   "name": "dstoic",
-  "description": "Default plugin: diverge and converge skills (ideation in rounds, then a decision on Mat's own criteria), devil-advocate agent, hooks (tmux notifications, output dumps), statusline and security notes. Parked skills live in park/dstoic-skills/.",
+  "description": "Default plugin: diverge and converge skills (ideation in rounds, then a decision on Mat's own criteria), write-for skill (writing for a named reader, then id grep and cold read), devil-advocate agent, hooks (tmux notifications, output dumps), statusline and security notes. Parked skills live in park/dstoic-skills/.",
   "version": "0.55.0",
   "author": {
     "name": "dstoic",

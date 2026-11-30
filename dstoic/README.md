@@ -10,6 +10,7 @@ dstoic is the default plugin of this repo. New or revisited skills land here ins
 |------|---------|
 | `skills/diverge` | 💡 Opens a problem in rounds: options without any scoring, you react, the next round builds on it |
 | `skills/converge` | 🎯 Decides among those options on criteria and weights you set first |
+| `skills/write-for` | ✍️ Writes a deliverable for a named reader, then checks it: id grep by script, cold read by a fresh sub-agent |
 | `agents/devil-advocate` | 😈 Challenges a confident answer before you commit to it |
 | `hooks/` | 🪝 tmux notifications, output dumps |
 | `scripts/` | 📟 Statusline and its helpers |
