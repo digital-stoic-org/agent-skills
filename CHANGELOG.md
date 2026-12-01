@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01 · conductor 0.1.0 (marketplace 0.58.0)
+
+- **New plugin:** `conductor` ships the `conduct` skill. It runs interactive Claude Code in a disposable Docker container, drives it through tmux as a scripted simulated user, detects turn ends with hook markers, scores runs, builds an HTML review page and promotes judged runs to references.
+- **Origin:** extracted from a private course test bench. Only the generic core moved; the course content, its external service and its reference runs stay private.
+- **Replaces** the parked `park/test` harness (headless `claude -p` with pytest, host credentials mounted), which stays in park as a record.
+
 ## 2026-11-18 · dstoic 0.55.0 (marketplace 0.57.0)
 
 - **New skills:** `diverge` and `converge` replace the parked `cognitive:brainstorm`. diverge opens a problem in rounds without scoring; converge decides on criteria Mat sets first. Both share one idea file per topic.

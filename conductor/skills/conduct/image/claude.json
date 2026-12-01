@@ -1,0 +1,8 @@
+{
+  "hasCompletedOnboarding": true,
+  "theme": "dark",
+  "projects": {
+    "/work": { "hasTrustDialogAccepted": true, "hasCompletedProjectOnboarding": true }
+  },
+  "mcpServers": {}
+}
