@@ -100,7 +100,7 @@ Multiplied by **context efficiency** (don't waste tokens re-explaining) and **co
 
 ## 📊 By the Numbers
 
-- **3 plugins** shipped: dstoic (default), gist, toolsmith. In November 2026, 16 plugins and over 100 skills moved to the [park](park/README.md), because daily practice no longer called them.
+- **4 plugins** shipped: dstoic (default), gist, toolsmith, conductor-harness. In November 2026, 16 plugins and over 100 skills moved to the [park](park/README.md), because daily practice no longer called them.
 - **1 agent**: devil's advocate
 - **Hooks**: notify-tmux, dump-output, retrospect-capture, check-praxis-dir
 - **3 execution modes**: garage (default), scale, maintenance
@@ -116,6 +116,7 @@ Multiplied by **context efficiency** (don't waste tokens re-explaining) and **co
 | [dstoic](dstoic/) | Default plugin: devil-advocate agent, hooks, statusline. Revisited skills land here |
 | [gist](gist/) | Digital Stoic visual system for HTML artifacts, and `/verdict` review pages |
 | [toolsmith](toolsmith/) | Tool creation: edit-tool, edit-claude, edit-plugin, search-skill, install-dependency |
+| [conductor-harness](conductor-harness/) | `/conduct`: test a harness through interactive Claude Code in Docker, driven by a scripted simulated user |
 
 Session persistence lives in its own repo: [stint](https://github.com/digital-stoic-org/stint). Parked plugins are listed in [park/README.md](park/README.md).
 

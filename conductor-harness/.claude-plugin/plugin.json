@@ -1,0 +1,11 @@
+{
+  "name": "conductor-harness",
+  "description": "Conduct interactive Claude Code sessions in a disposable Docker container against a scripted simulated user: tmux-driven TUI, hook markers for turn ends, verdict checks (secrets, cost budget, project checks), HTML review page, versioned reference runs. Tests a harness (CLAUDE.md, commands, plugins, MCP) the way a real user meets it.",
+  "version": "0.1.0",
+  "author": {
+    "name": "dstoic",
+    "url": "https://github.com/digital-stoic-org"
+  },
+  "repository": "https://github.com/digital-stoic-org/agent-skills",
+  "license": "MIT"
+}
