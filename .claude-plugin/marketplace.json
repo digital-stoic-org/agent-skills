@@ -5,7 +5,7 @@
     "name": "dstoic"
   },
   "metadata": {
-    "version": "0.57.0"
+    "version": "0.58.0"
   },
   "plugins": [
     {
@@ -35,6 +35,17 @@
       "source": "./gist",
       "description": "Visual output an agent's reader grasps at a glance. Ships the Digital Stoic design system v0.6 \"Tablette\" (design-system): tokens, type, class vocabulary, inline-SVG chart parameters, and an assembler that injects the base CSS and base64 fonts so they never pass through context. Six demo screens (document, landing, dashboard, charts, decision, mini-app) kept in sync by a checker. Also ships verdict (ex review-html): self-contained review pages assembled from the design system, with cards typed by the action the reader takes and a JSON of deviations pasted back, plus its 108-entry visual grammar catalog and generator.",
       "version": "0.12.0",
+      "author": {
+        "name": "dstoic"
+      },
+      "license": "MIT",
+      "repository": "https://github.com/digital-stoic-org/agent-skills"
+    },
+    {
+      "name": "conductor-harness",
+      "source": "./conductor-harness",
+      "description": "Ships rehearse: run interactive Claude Code in a disposable Docker container against a scripted simulated user, before a real user meets the harness (CLAUDE.md, commands, plugins, MCP). tmux-driven TUI, hook markers for turn ends, verdict checks (secrets, cost budget, project checks), HTML review page, versioned reference runs.",
+      "version": "0.1.0",
       "author": {
         "name": "dstoic"
       },

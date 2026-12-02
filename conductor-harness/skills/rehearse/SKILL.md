@@ -1,9 +1,9 @@
 ---
-name: conduct
+name: rehearse
 description: Conduct interactive Claude Code sessions inside a disposable Docker container to test a harness (seed CLAUDE.md, slash commands, plugins, MCP, prompts) against a scripted simulated user. Drives the real TUI through tmux, detects turn ends with hook markers, scores runs (checks, secrets, cost budget), builds an HTML review page, promotes judged runs to versioned references. Use when asked to simulate a user session, replay a scripted conversation, benchmark a CLAUDE.md or plugin change, run a "bench"/"banc" run, or test Claude Code behaviour in isolation.
 ---
 
-# conduct
+# rehearse
 
 Real interactive Claude Code (not `claude -p`) in a throwaway container; the host session (the conductor) types, waits, reads, judges. Isolation: only 3 mounts (workspace, session logs, markers), uid `node`, no host home, no host MCP/plugins, token via `--env-file` only.
 

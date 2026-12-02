@@ -2,7 +2,7 @@
 
 ## 2026-12-01 · conductor-harness 0.1.0 (marketplace 0.58.0)
 
-- **New plugin:** `conductor-harness` ships the `conduct` skill. It runs interactive Claude Code in a disposable Docker container, drives it through tmux as a scripted simulated user, detects turn ends with hook markers, scores runs, builds an HTML review page and promotes judged runs to references.
+- **New plugin:** `conductor-harness` ships the `rehearse` skill. It runs interactive Claude Code in a disposable Docker container, drives it through tmux as a scripted simulated user, detects turn ends with hook markers, scores runs, builds an HTML review page and promotes judged runs to references.
 - **Origin:** extracted from a private course test bench. Only the generic core moved; the course content, its external service and its reference runs stay private.
 - **Replaces** the parked `park/test` harness (headless `claude -p` with pytest, host credentials mounted), which stays in park as a record.
 

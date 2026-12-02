@@ -1,7 +1,0 @@
-{
-  "hooks": {
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "/opt/conductor/mark.sh submit" }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "/opt/conductor/mark.sh stop" }] }],
-    "Notification": [{ "hooks": [{ "type": "command", "command": "/opt/conductor/mark.sh notification" }] }]
-  }
-}

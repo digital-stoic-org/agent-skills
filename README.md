@@ -116,7 +116,7 @@ Multiplied by **context efficiency** (don't waste tokens re-explaining) and **co
 | [dstoic](dstoic/) | Default plugin: devil-advocate agent, hooks, statusline. Revisited skills land here |
 | [gist](gist/) | Digital Stoic visual system for HTML artifacts, and `/verdict` review pages |
 | [toolsmith](toolsmith/) | Tool creation: edit-tool, edit-claude, edit-plugin, search-skill, install-dependency |
-| [conductor-harness](conductor-harness/) | `/conduct`: test a harness through interactive Claude Code in Docker, driven by a scripted simulated user |
+| [conductor-harness](conductor-harness/) | `/rehearse`: test a harness through interactive Claude Code in Docker, driven by a scripted simulated user |
 
 Session persistence lives in its own repo: [stint](https://github.com/digital-stoic-org/stint). Parked plugins are listed in [park/README.md](park/README.md).
 

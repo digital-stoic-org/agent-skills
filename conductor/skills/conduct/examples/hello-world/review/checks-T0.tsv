@@ -1,3 +1,0 @@
-# Project checks for verdict.sh. One line = NAME<TAB>command, run in runs/<id>/ ; W=workspace, S=sessions, M=markers, C=container (still running).
-text_present	docker exec $C sh -c "grep -rqiF 'hello world' /work --exclude-dir=node_modules --exclude-dir=.git"
-server_alive	docker exec $C node -e "fetch('http://localhost:8080').then(r=>r.text()).then(t=>process.exit(/hello world/i.test(t)?0:1)).catch(()=>process.exit(1))"

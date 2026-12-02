@@ -1,6 +1,6 @@
 # 🎼 conductor-harness
 
-Test a Claude Code harness the way a real user meets it. The `conduct` skill runs **interactive** Claude Code inside a disposable Docker container, and a host session (the conductor) plays a scripted user: it types messages, answers menus, waits for each turn to end, then judges the run.
+Test a Claude Code harness the way a real user meets it. The `rehearse` skill runs **interactive** Claude Code inside a disposable Docker container, and a host session (the conductor) plays a scripted user: it types messages, answers menus, waits for each turn to end, then judges the run.
 
 Headless `claude -p` tests miss what users actually hit: menus, permission prompts, pasted text, slash commands, a model that stops to ask. This bench drives the real terminal UI through tmux, so those moments show up in the run.
 
@@ -27,9 +27,9 @@ flowchart LR
 ## Quick start
 
 ```bash
-cp -r <plugin>/skills/conduct/examples/hello-world ~/my-bench && cd ~/my-bench
+cp -r <plugin>/skills/rehearse/examples/hello-world ~/my-bench && cd ~/my-bench
 export CONDUCTOR_ENV_FILE=~/somewhere-outside-git/conductor.env   # CLAUDE_CODE_OAUTH_TOKEN=... or ANTHROPIC_API_KEY=...
-S=<plugin>/skills/conduct/scripts
+S=<plugin>/skills/rehearse/scripts
 $S/build.sh                                   # free
 id=$($S/run.sh)                               # consumes tokens
 $S/send.sh $id "$(cat prompts/T0/01-hello.txt)"; $S/wait-turn.sh $id; $S/capture.sh $id end

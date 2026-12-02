@@ -2,7 +2,7 @@
 
 Goal: drive ONE <Tn> run (<k> scripted messages<, plus simulated out-of-band gestures>) as <persona>, then judge it. <What the slice must show.> Fidelity to the persona beats speed.
 
-Scripts: <absolute path of the conduct skill>/scripts (written SCRIPTS below; shell variables do not survive between tool calls, write paths in full).
+Scripts: <absolute path of the rehearse skill>/scripts (written SCRIPTS below; shell variables do not survive between tool calls, write paths in full).
 Project dir (cd there before every command): <absolute path of the bench project>.
 
 Run parameters (given in the launch message): MODEL_ARGS, PRICES, LABEL.
