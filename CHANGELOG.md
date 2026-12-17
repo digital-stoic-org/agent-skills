@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-17 · conductor-harness 0.2.1 (marketplace 0.59.1)
+
+- **Run report, French:** `labels.fr.json` now has its accents and French typography, and times follow the report language instead of the browser's.
+- **Replay track:** pauses are shrunk to at most 5% of the active time, so long idle gaps no longer squeeze the events into a corner; clicks on the track still land on the right moment.
+- **Small fixes:** an empty timeline search shows the "no events" note instead of a lone pause row, and the agent-tree line no longer shows a double separator when the mode is empty.
+
 ## 2026-12-16 · conductor-harness 0.2.0 (marketplace 0.59.0)
 
 - **Run report:** `report.sh <id>` builds one self-contained `REPORT.html` per run from what the bench already records. It shows a timeline of every message, menu, permission prompt, skill, sub-agent and tool call, a terminal player synced with it, costs per agent with the `P_*` prices of `verdict.sh`, and an analysis with verdicts and evidence links. Stdlib-only Python, no venv; theme tokens in `scripts/report/themes/` (`REPORT_THEME`, default `digital-stoic`); with `DS_DIR` set it takes the gist design-system styling, like the review page. Secrets are redacted and the build fails on a leak.
