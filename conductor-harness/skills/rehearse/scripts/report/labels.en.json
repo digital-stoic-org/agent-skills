@@ -34,7 +34,7 @@
   "fullscreen": "Full screen",
   "t_track": "Click to go to this moment",
   "loading": "Loading captures...",
-  "player_note": "Text captures of the terminal taken during the run: snapshots, not a video. Hatched bands are pauses. Click an event in the timeline to jump to the nearest capture.",
+  "player_note": "Text captures of the terminal taken during the run: snapshots, not a video. Hatched bands are pauses, shrunk to a fixed width. Click an event in the timeline to jump to the nearest capture.",
   "h_timeline": "Timeline of prompts, interactions and messages",
   "h_costs": "Token costs and agent flows",
   "h_tree": "Agent tree",

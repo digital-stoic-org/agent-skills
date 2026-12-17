@@ -93,7 +93,7 @@ section h3{font-family:var(--label-font);font-variant-caps:var(--label-caps);tex
 #track{position:relative;height:2.4rem;background:var(--sunk);border:1px solid var(--line-strong);cursor:pointer;margin:var(--s1) 0 var(--s2)}
 #track .tick{position:absolute;top:0;width:2px;height:100%;background:currentColor}
 #track .tick.flag{background:var(--no);width:3px}
-#track .pause{position:absolute;top:0;height:100%;background:var(--line-strong);opacity:.45}
+#track .pause{position:absolute;top:0;height:100%;background:repeating-linear-gradient(135deg,var(--line-strong) 0 2px,transparent 2px 6px);border-left:1px solid var(--line-strong);border-right:1px solid var(--line-strong)}
 #track .cur{position:absolute;top:-.2rem;width:3px;height:calc(100% + .4rem);background:var(--fg)}
 #term{font-family:var(--mono);font-size:var(--u-xs);line-height:1.25;font-size-adjust:none;white-space:pre;overflow:auto;padding:var(--s2);background:var(--sunk);color:var(--fg);border:1px solid var(--line-strong);border-radius:var(--r);height:62vh}
 #term:fullscreen{height:100vh;font-size:var(--u-sm);border-radius:0}
@@ -236,7 +236,7 @@ const L = /*__LABELS__*/null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmtL = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
-const hm = t => new Date(t).toLocaleTimeString();   // browser time zone
+const hm = t => new Date(t).toLocaleTimeString(D.lang || undefined);   // browser time zone, report language format
 const HAS = new Set(D.tabs);
 const NAME = D.persona;
 const KINDS = {user:fmtL(L.kind_user, {name:NAME}).toUpperCase(), ai:L.kind_ai, menu:L.kind_menu, perm:L.kind_perm, skill:L.kind_skill, mcp:L.kind_mcp, agent:L.kind_agent, file:L.kind_file, tool:L.kind_tool, stop:L.kind_stop};
@@ -310,14 +310,14 @@ function drawFilters(){
 }
 function drawTL(){
   const q = ($('#search')?.value || '').toLowerCase(), fl = $('#onlyflag')?.checked;
-  let h = '', pi = 0;
+  let h = '', pi = 0, shown = 0;
   for (const e of D.events) {
     while (pi < D.pauses.length && D.pauses[pi].b <= e.t) { h += `<div class="pauserow">${esc(fmtL(L.pause, {a:hm(D.pauses[pi].a), b:hm(D.pauses[pi].b), min:Math.round((D.pauses[pi].b-D.pauses[pi].a)/60000)}))}</div>`; pi++; }
     if (!on.has(e.kind) || (fl && !e.flag)) continue;
     if (q && !(e.title + ' ' + e.detail).toLowerCase().includes(q)) continue;
-    h += `<div class="ev${e.flag?' flag':''}" id="ev-${e.id}" data-id="${e.id}"><span class="t">${hm(e.t)}</span><span class="fl">${e.flag||''}</span><span class="k k-${e.kind}"><i class="kd"></i><span class="kt">${esc(KINDS[e.kind])}</span></span><span class="ti">${esc(e.title)} ${e.src==='sub'?`<span class="src">${esc(L.sub_tag)}</span>`:''}</span></div>`;
+    shown++; h += `<div class="ev${e.flag?' flag':''}" id="ev-${e.id}" data-id="${e.id}"><span class="t">${hm(e.t)}</span><span class="fl">${e.flag||''}</span><span class="k k-${e.kind}"><i class="kd"></i><span class="kt">${esc(KINDS[e.kind])}</span></span><span class="ti">${esc(e.title)} ${e.src==='sub'?`<span class="src">${esc(L.sub_tag)}</span>`:''}</span></div>`;
   }
-  $('#tl').innerHTML = h || `<p class="note">${esc(L.no_events)}</p>`;
+  $('#tl').innerHTML = shown ? h : `<p class="note">${esc(L.no_events)}</p>`;   // pause rows alone do not count as results
   document.querySelectorAll('.ev').forEach(el => el.onclick = ev => { if (ev.target.closest('pre')) return; toggle(+el.dataset.id); });
 }
 function toggle(id, forceOpen){
@@ -339,7 +339,26 @@ window.jump = jump;
 // ---- player
 let S = [], idx = 0, timer = null;
 const span = () => [D.first, D.last];
-function x(t){ const [a,b] = span(); return b > a ? Math.max(0, Math.min(100, (t-a)/(b-a)*100)) : 0; }
+// Track scale: active time is linear; each pause shrinks to a fixed slice (at most 5% of the active time), so long idle gaps do not squeeze the activity.
+const PZ = 0.05;
+const SEG = (() => {
+  const [a,b] = span(), out = []; if (!(b > a)) return {out, V:0};
+  const act = Math.max(1, (b-a) - D.pauses.reduce((s,p) => s + Math.max(0, Math.min(p.b,b) - Math.max(p.a,a)), 0));
+  let t = a, v = 0;
+  for (const p of D.pauses) {
+    const pa = Math.max(p.a, t), pb = Math.min(p.b, b); if (pb <= pa) continue;
+    if (pa > t) { out.push({a:t, b:pa, v, w:pa-t}); v += pa-t; }
+    const w = Math.min(pb-pa, act*PZ); out.push({a:pa, b:pb, v, w}); v += w; t = pb;
+  }
+  if (b > t) { out.push({a:t, b, v, w:b-t}); v += b-t; }
+  return {out, V:v};
+})();
+function x(t){ const {out,V} = SEG; if (!(V > 0) || t <= out[0].a) return 0;
+  for (const s of out) if (t <= s.b) return (s.v + (t-s.a)/(s.b-s.a)*s.w) / V * 100;
+  return 100; }
+function tAt(pct){ const {out,V} = SEG; if (!(V > 0)) return D.first; const v = Math.max(0, Math.min(1, pct/100)) * V;
+  for (const s of out) if (v <= s.v + s.w) return s.a + (s.w ? (v-s.v)/s.w*(s.b-s.a) : 0);
+  return D.last; }
 function drawTrack(){
   let h = D.pauses.map(p => `<div class="pause" style="left:${x(p.a)}%;width:${x(p.b)-x(p.a)}%" title="${esc(L.pause_title)}"></div>`).join('');
   h += D.events.filter(e => ['user','menu','skill','agent'].includes(e.kind) || e.flag).map(e => `<div class="tick k-${e.kind}${e.flag?' flag':''}" style="left:${x(e.t)}%;${e.flag?'':'height:60%;top:20%'}" title="${hm(e.t)} ${esc(KINDS[e.kind])}: ${esc(e.title.slice(0,80))}"></div>`).join('');
@@ -363,7 +382,7 @@ if (HAS.has('player')) {
     timer = setInterval(() => { if (idx >= S.length-1) return $('#bPlay').click(); show(idx+1); }, +$('#speed').value); };
   $('#speed').onchange = () => { if (timer) { $('#bPlay').click(); $('#bPlay').click(); } };
   $('#bFull').onclick = () => $('#term').requestFullscreen?.();
-  $('#track').onclick = ev => { const r = $('#track').getBoundingClientRect(); const [a,b] = span(); seekTime(a + (ev.clientX - r.left)/r.width*(b-a), false); };
+  $('#track').onclick = ev => { const r = $('#track').getBoundingClientRect(); seekTime(tAt((ev.clientX - r.left)/r.width*100), false); };
   document.addEventListener('keydown', ev => {
     if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT') return;
     if (ev.key === 'ArrowRight') { show(idx+1); ev.preventDefault(); }
@@ -404,7 +423,7 @@ if (HAS.has('costs')) (() => {
          : `<b>${esc(L.cost_none)}</b>`);
   if (!P) $('#cMetric option[value="usd"]').remove();
   // tree
-  const node = a => `<div class="node r-${a.role}"><div class="nm">${a.role==='conductor'?'':`<i class="kd ${acls(a.id)}"></i>`}${esc(a.label)}</div><div class="mt">${a.role==='conductor'?esc(L.unmeasured):`${esc((a.models||[]).join(', '))} · ${esc(a.mode||'')} · ${a.msgs} ${esc(L.messages)} · ${a.tools} ${esc(L.tools)} · ${hm(a.t0)}-${hm(a.t1)}`}</div>`
+  const node = a => `<div class="node r-${a.role}"><div class="nm">${a.role==='conductor'?'':`<i class="kd ${acls(a.id)}"></i>`}${esc(a.label)}</div><div class="mt">${a.role==='conductor'?esc(L.unmeasured):[esc((a.models||[]).join(', ')), esc(a.mode||''), `${a.msgs} ${esc(L.messages)}`, `${a.tools} ${esc(L.tools)}`, `${hm(a.t0)}-${hm(a.t1)}`].filter(Boolean).join(' · ')}</div>`
     + (a.role==='conductor' ? '' : `<div class="mt">${esc(L.out)} ${fmt(a.o)} · ${esc(L.cw)} ${fmt(a.cw)} · ${esc(L.cr)} ${fmt(a.cr)} · ${esc(L.in)} ${fmt(a.i)} · <b>${tot ? Math.round((a.i+a.o+a.cr+a.cw)/tot*100) : 0} % ${esc(L.of_total)}</b>${P?` · <b>${money(sumUsd(p=>p.a===a.id))}</b>`:''} · ${esc(a.scope==='bench'?L.scope_bench:L.scope_product)}</div>`) + '</div>';
   const kids = pid => C.agents.filter(a => a.parent === pid);
   const tree = a => node(a) + (kids(a.id).length ? `<div class="kids">${kids(a.id).map(tree).join('')}</div>` : '');
