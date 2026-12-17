@@ -15,6 +15,7 @@ Thumbs.db
 .dump/
 .tmp/
 *.log
+!conductor-harness/**/tests/fixture*/runs/VERDICTS.log
 
 # Dependencies (if any scripts need them)
 node_modules/

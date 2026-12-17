@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16 · conductor-harness 0.2.0 (marketplace 0.59.0)
+
+- **Run report:** `report.sh <id>` builds one self-contained `REPORT.html` per run from what the bench already records. It shows a timeline of every message, menu, permission prompt, skill, sub-agent and tool call, a terminal player synced with it, costs per agent with the `P_*` prices of `verdict.sh`, and an analysis with verdicts and evidence links. Stdlib-only Python, no venv; theme tokens in `scripts/report/themes/` (`REPORT_THEME`, default `digital-stoic`); with `DS_DIR` set it takes the gist design-system styling, like the review page. Secrets are redacted and the build fails on a leak.
+- **Screen names:** `capture.sh` now names captures in epoch milliseconds, so two captures in the same second no longer overwrite each other. Old `HHMMSS` names still parse.
+
 ## 2026-12-01 · conductor-harness 0.1.0 (marketplace 0.58.0)
 
 - **New plugin:** `conductor-harness` ships the `rehearse` skill. It runs interactive Claude Code in a disposable Docker container, drives it through tmux as a scripted simulated user, detects turn ends with hook markers, scores runs, builds an HTML review page and promotes judged runs to references.
