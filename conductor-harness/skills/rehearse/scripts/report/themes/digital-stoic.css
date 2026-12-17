@@ -1,0 +1,18 @@
+/* Theme "digital-stoic" (default of report.sh): Digital Stoic "Tablette" light + "Ardoise" dark.
+   Contract: a theme defines every custom property the template reads (colors, --cat-1..6, fonts, --s*, --t-*, --u-*, --label-*),
+   for :root, .mode-outil and both dark selectors. build_report.py warns on any one missing. Select with REPORT_THEME=<name|file.css>.
+   When DS_DIR is set, the design-system base re-declares these tokens and wins. */
+:root{--bg:#F2E9D8;--surface:#FAF4E8;--sunk:#E9DCC3;--fg:#2B1F16;--muted:#6E5A47;--faint:#8C7862;--line:#D9C7A6;--line-strong:#C4AE88;
+  --accent:#1F3F8F;--accent-weak:#E1E5EE;--accent-ink:#FAF4E8;--ok:#3A6B47;--warn:#8A6412;--ok-weak:#E3E9DA;--warn-weak:#F5EBD5;--no:#A3243B;--no-weak:#F3D9DC;
+  --crit-bg:#2B1F16;--crit-fg:#F2E9D8;--cat-1:#2447A8;--cat-2:#A02F2F;--cat-3:#0A8A6C;--cat-4:#6A4C93;--cat-5:#B4761A;--cat-6:#B84A7E;--seq-3:#7A94D2;
+  --serif:'EB Garamond',Garamond,Georgia,serif;--sans:'Hanken',ui-sans-serif,system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --s0:.25rem;--s1:.45rem;--s2:.8rem;--s3:1.2rem;--s4:2rem;--s5:3.2rem;--s6:5rem;--r:6px;
+  --t-sm:1rem;--t-body:1.1rem;--t-lede:1.3rem;--t-h2:clamp(1.6rem,2.8vw,2rem);--t-h1-sm:clamp(2rem,4.5vw,2.8rem);--u-xs:.75rem;--u-sm:.88rem;--u-md:1rem;
+  --label-font:var(--serif);--label-caps:all-small-caps;--label-tt:none;--label-ls:.07em;--label-size:var(--t-sm);--label-w:400;--label-adjust:.5}
+.mode-outil{--label-font:var(--sans);--label-caps:normal;--label-tt:uppercase;--label-ls:.1em;--label-size:var(--u-xs);--label-w:600;--label-adjust:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161A1F;--surface:#1E232A;--sunk:#101317;--fg:#E4E2DC;--muted:#A0A5AD;--faint:#7A808A;--line:#2F3640;--line-strong:#434B57;
+  --accent:#94B0F0;--accent-weak:#1C2740;--accent-ink:#161A1F;--ok:#7FBA95;--warn:#D9AE55;--ok-weak:#1F2E28;--warn-weak:#352E1C;--no:#EC7E8E;--no-weak:#3B2229;
+  --crit-bg:#E4E2DC;--crit-fg:#161A1F;--cat-1:#5B8FE0;--cat-2:#D2685F;--cat-3:#2E9E8E;--cat-4:#8F7AD0;--cat-5:#B4842F;--cat-6:#CE6E9B;--seq-3:#3E5F9E}}
+:root[data-theme="dark"]{--bg:#161A1F;--surface:#1E232A;--sunk:#101317;--fg:#E4E2DC;--muted:#A0A5AD;--faint:#7A808A;--line:#2F3640;--line-strong:#434B57;
+  --accent:#94B0F0;--accent-weak:#1C2740;--accent-ink:#161A1F;--ok:#7FBA95;--warn:#D9AE55;--ok-weak:#1F2E28;--warn-weak:#352E1C;--no:#EC7E8E;--no-weak:#3B2229;
+  --crit-bg:#E4E2DC;--crit-fg:#161A1F;--cat-1:#5B8FE0;--cat-2:#D2685F;--cat-3:#2E9E8E;--cat-4:#8F7AD0;--cat-5:#B4842F;--cat-6:#CE6E9B;--seq-3:#3E5F9E}

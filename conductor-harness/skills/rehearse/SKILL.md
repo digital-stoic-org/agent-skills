@@ -11,7 +11,7 @@ Real interactive Claude Code (not `claude -p`) in a throwaway container; the hos
 
 - Tool (this skill, read-only): `scripts/`, `image/`, `templates/`, `examples/hello-world/`. SCRIPTS = `<this skill's base dir>/scripts`, always written as an absolute path (shell vars do not survive between tool calls).
 - Project (the user's, writable; cwd or `CONDUCTOR_PROJECT`): `seed/` (start workspace), `prompts/<Tn>/NN-*.txt` (frozen messages), `review/checks-<Tn>.tsv` + `review/judge-<Tn>.yaml`, `runs/<id>/` (gitignored), `references/<Tn>/<id>/` + `CURRENT`. New project = copy `examples/hello-world/` out of the plugin first; never run inside the plugin dir.
-- Run dir `runs/<id>/`: `workspace/` (= /work), `sessions/-work/*.jsonl`, `markers/<ns>-{submit,stop,notification-<type>}.json`, `screens/*.txt`, `SEED.txt`, pilot files `mNN-sent.txt`, `PILOT.md`, `review.html`.
+- Run dir `runs/<id>/`: `workspace/` (= /work), `sessions/-work/*.jsonl`, `markers/<ns>-{submit,stop,notification-<type>}.json`, `screens/*.txt`, `SEED.txt`, pilot files `mNN-sent.txt`, `PILOT.md`, `review.html`, `REPORT.html`.
 
 ## Env
 
@@ -19,6 +19,7 @@ Real interactive Claude Code (not `claude -p`) in a throwaway container; the hos
 - `IMAGE` (default `conductor-cc:<CC_VERSION>`), `CC_VERSION` (default 2.1.330), `CONDUCTOR_PREFIX` (container prefix, default `cond`).
 - run.sh: `CLAUDE_ARGS`, `SEED_REF=<Tn>[/<id>]`, `EXTRA_ENV_FILE`, `PRE_CLAUDE`, `UNSET_ENV`, `PERSONA_NAME`, `PERSONA_EMAIL`.
 - verdict.sh / review.sh: `P_IN P_OUT P_CR P_CW5 P_CW1H` ($/MTok of the model run; defaults are placeholders), `BUDGET_USD` (default 10), `SECRET_VARS`, `DS_DIR` (optional gist design-system dir for review styling), `CONDUCTOR_VENV`.
+- report.sh: same `P_*` and `DS_DIR` as review.sh (bun + gist design system; unset = plain page), plus `REPORT_LANG` (`en` default, `fr`), `REPORT_THEME` (name in `scripts/report/themes/` or a `.css` path, default `digital-stoic`; tokens only) and `REPORT_SECRET_RE` (extra regex to redact).
 
 ## Gates
 
@@ -34,8 +35,18 @@ Real interactive Claude Code (not `claude -p`) in a throwaway container; the hos
 4. wait-turn prints `*-stop.json` = turn over; `*-notification-permission_prompt.json` or a menu on screen = answer with `SCRIPTS/key.sh <id> 1|Enter|Escape|Down...`, then wait again.
 5. `SCRIPTS/verdict.sh <contract> <id> <prompt-version> review/checks-<Tn>.tsv` (container still up for `docker exec $C` checks) → one `VERDICT` line in `runs/VERDICTS.log`.
 6. `SCRIPTS/review.sh <id> --judge review/judge-<Tn>.yaml --prompts prompts/<Tn> --persona <Name>` → `runs/<id>/review.html`; human judges, pastes back JSON.
-7. `SCRIPTS/stop.sh <id>`. Human validates → `SCRIPTS/promote.sh <id> <Tn> "<note>"`; `SCRIPTS/refs.sh` flags downstream references seeded from a non-CURRENT one.
+7. `SCRIPTS/report.sh <id> --persona <Name> [--analysis review/analysis-<id>.json]` → `runs/<id>/REPORT.html` (see Report).
+8. `SCRIPTS/stop.sh <id>`. Human validates → `SCRIPTS/promote.sh <id> <Tn> "<note>"`; `SCRIPTS/refs.sh` flags downstream references seeded from a non-CURRENT one.
 - Watch live without disturbing: `SCRIPTS/watch.sh <id>` (read-only tmux attach) or `watch.sh <id> snap`.
+
+## Report
+
+`report.sh` builds one self-contained `REPORT.html` per run: review.html is where the human judges; REPORT.html is where anyone reads what happened.
+- Tabs: Context, Summary, Terminal (screen player synced with the timeline), Timeline (messages, menus, permissions, skills, MCP, sub-agents, files, tools, pauses > 15 min), Costs and agents, Analysis, Findings, Pilot notes. A tab without source data is hidden.
+- Analysis contract: `--analysis <file>` written by the conductor after the run, schema `templates/analysis.schema.json`; without it, a stub from `review/judge-<Tn>.yaml` with verdicts `?`. `evidence_re` links an objective or finding to its timeline event.
+- Prices: the `P_*` of verdict.sh, one price set for all models (the Costs tab warns if the run used several); unset = verdict.sh defaults; all set to 0 → tokens only.
+- Secrets: redacted, then the output is scanned and the build fails on a leak.
+- Python 3 standard library only (`python3 -I`, no venv). Screen names: epoch ms, legacy `HHMMSS` still parse. `report.sh --selftest` runs the fixture tests.
 
 ## Delegating a run
 

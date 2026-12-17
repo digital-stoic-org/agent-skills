@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/digital-stoic-org/agent-skills/conductor-harness/analysis.schema.json",
+  "title": "Run analysis",
+  "description": "Analysis of one run, written by the conductor (human or AI) and read by report.sh --analysis. Every field is optional; a missing field shows as empty. An evidence_re regex is matched (case-insensitive, multi-line) against the title and detail of the timeline events: the first match becomes the evidence link, and a finding also flags that event.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "task": {"type": "string", "description": "Task label shown in the subtitle, e.g. \"T0 hello world\"."},
+    "primary": {"type": "string", "description": "Headline result, e.g. the main check that decides the run. May be empty."},
+    "score": {"type": "string", "description": "Score line, e.g. \"A=7/7 · 3 objectives: 2 ok, 1 partial\"."},
+    "goal": {"type": "string", "description": "One or two sentences: what the run was meant to show."},
+    "facts": {
+      "type": "array",
+      "description": "Key facts shown as chips in the Summary tab.",
+      "items": {
+        "type": "object",
+        "required": ["text"],
+        "properties": {
+          "text": {"type": "string"},
+          "level": {"enum": ["info", "warn", "bad"], "default": "info"}
+        }
+      }
+    },
+    "objectives": {
+      "type": "array",
+      "description": "One row per objective in the Analysis tab (usually one per card of review/judge-<Tn>.yaml).",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "title": {"type": "string"},
+          "goal": {"type": "string"},
+          "verdict": {"enum": ["ok", "partial", "ko", "?", "partiel"], "default": "?", "description": "\"partiel\" is read as \"partial\"."},
+          "analysis": {"type": "string"},
+          "evidence_re": {"type": ["string", "null"], "description": "Regex of the event that proves the verdict."}
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "Problems and recommendations, one card each in the Findings tab. No finding, no tab.",
+      "items": {
+        "type": "object",
+        "required": ["title"],
+        "properties": {
+          "scope": {"enum": ["product", "bench", "plugin"], "default": "product", "description": "product = the thing under test; bench = the test setup. \"plugin\" is read as \"product\"."},
+          "severity": {"enum": ["high", "medium", "low", "haute", "moyenne", "basse"], "default": "low", "description": "haute, moyenne and basse are read as high, medium and low."},
+          "title": {"type": "string"},
+          "detail": {"type": "string"},
+          "reco": {"type": "string", "description": "Recommendation."},
+          "evidence_re": {"type": ["string", "null"], "description": "Regex of the event that shows the problem; that event is flagged (!) in the timeline."}
+        }
+      }
+    }
+  }
+}

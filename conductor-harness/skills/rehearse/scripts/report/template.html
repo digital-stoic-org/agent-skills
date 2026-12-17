@@ -1,0 +1,480 @@
+<!-- @title: {{L:title}} __RUN_ID__ -->
+<!-- @body: mode-outil -->
+<style>
+/* @font: ebgaramond-400 */
+/* @font: ebgaramond-400i */
+/* @font: hanken-400 */
+/* @font: hanken-600 */
+/* @font: jetbrains-400 */
+/* __THEME__: tokens of the selected theme (themes/<name>.css, REPORT_THEME), inserted by build_report.py */
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--serif);font-size:var(--t-body);line-height:1.55;font-size-adjust:.5}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2{font-family:var(--serif);font-weight:400}
+button{font-family:var(--sans);font-size:var(--u-xs);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size-adjust:none;border-radius:var(--r);padding:.35rem .7rem;cursor:pointer;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent)}
+button.ghost{background:transparent;color:var(--accent)}
+input,select{font-family:var(--sans);font-size:var(--u-md);font-size-adjust:none;color:var(--fg);background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);padding:var(--s0) var(--s1)}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:var(--u-md);font-size-adjust:none;color:var(--fg)}
+th{text-align:left;color:var(--faint);font-size:var(--u-xs);text-transform:uppercase;letter-spacing:.1em;border-bottom:1px solid var(--line-strong);padding:var(--s1) var(--s2) var(--s1) 0}
+td{border-bottom:1px solid var(--line);padding:var(--s1) var(--s2) var(--s1) 0;vertical-align:middle}
+details{border-top:1px solid var(--line);padding:var(--s2) 0}
+summary{cursor:pointer;font-weight:600}
+code,pre{font-family:var(--mono);font-size-adjust:none}
+.wrap{max-width:64rem;margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
+.bar{display:flex;align-items:center;gap:var(--s3);border-bottom:1px solid var(--line-strong);padding-bottom:var(--s2);margin-bottom:var(--s4)}
+.bar .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpis > div{display:flex;flex-direction:column;padding:var(--s2) var(--s3) var(--s2) 0;border-right:1px solid var(--line)}
+.kpis .n{font-family:var(--sans);font-size:2.1rem;line-height:1.1;font-size-adjust:none}
+.kpis .l{font-family:var(--sans);font-size:var(--u-xs);text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:600;font-size-adjust:none}
+.chip{font-family:var(--sans);font-size:var(--u-xs);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size-adjust:none;border-radius:var(--r);padding:var(--s0) .6rem;border:1px solid currentColor}
+.chip-ok{color:var(--ok)}.chip-warn{color:var(--warn)}
+.tw{overflow-x:auto}
+.se-1{color:var(--cat-1)}.se-2{color:var(--cat-2)}.se-3{color:var(--cat-3)}.se-4{color:var(--cat-4)}.se-5{color:var(--cat-5)}.se-6{color:var(--cat-6)}
+.viz{display:block;width:100%;height:auto;overflow:visible}
+.viz .grid{stroke:var(--line);stroke-width:1;fill:none}
+.viz .axis{stroke:var(--line-strong);stroke-width:1;fill:none}
+.viz text{font-family:var(--sans);font-size:var(--u-xs);fill:var(--faint);font-size-adjust:none}
+.viz .ln{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.lgd{display:flex;flex-wrap:wrap;gap:var(--s0) var(--s3);font-family:var(--sans);font-size:var(--u-xs);font-size-adjust:none;margin-top:var(--s1)}
+.lgd > span{display:inline-flex;align-items:center;gap:.35rem;color:var(--muted)}
+.lgd i{width:.7rem;height:.7rem;border-radius:2px;background:currentColor;flex:none}
+.ctl{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:flex-end;margin-bottom:var(--s3)}
+.ctl label{display:flex;flex-direction:column;gap:var(--s0)}
+.ctl > label > span{font-family:var(--sans);font-size:var(--u-xs);font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-size-adjust:none}
+.hint{font-family:var(--sans);font-size:var(--u-sm);font-size-adjust:none;color:var(--muted)}
+.num{font-family:var(--sans);font-size-adjust:none;font-variant-numeric:tabular-nums}
+.mark,.bar .who{font-family:var(--label-font);font-variant-caps:var(--label-caps);text-transform:var(--label-tt);letter-spacing:var(--label-ls);font-size:var(--label-size);font-weight:var(--label-w);font-size-adjust:var(--label-adjust)}
+.mark{border:1px solid var(--line-strong);border-radius:var(--r);padding:var(--s0) var(--s1);color:var(--fg)}
+.bar .who{color:var(--muted)}
+button.tgl{background:transparent;color:var(--muted);border:1px solid var(--line-strong);border-radius:var(--r);padding:var(--s0) .7rem;cursor:pointer}
+button.tgl:hover{color:var(--fg);border-color:var(--accent)}
+/* @base */
+/* ---- report-local rules: tokens only ---- */
+.wrap.wide{max-width:96rem}
+h1.t1{font-size:var(--t-h1-sm);margin:0 0 var(--s1)}
+.bar{margin-bottom:var(--s3)}
+#subtitle{margin:0 0 var(--s3);max-width:none}
+button.ghost.on{background:var(--accent);color:var(--accent-ink)}
+/* tabs: a rule under the row, the active one carries the accent */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);border-bottom:1px solid var(--line-strong);margin-bottom:var(--s3)}
+nav.tabs a{font-family:var(--sans);font-size:var(--u-xs);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size-adjust:none;color:var(--muted);text-decoration:none;padding:var(--s1) 0;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+nav.tabs a:hover{color:var(--fg)}
+nav.tabs a.active{color:var(--fg);border-bottom-color:var(--accent)}
+nav.tabs a .cnt{font-weight:400;color:var(--faint);margin-left:var(--s0);font-variant-numeric:tabular-nums}
+section{display:none}
+section.active{display:block}
+section > h2{margin-top:var(--s3)}
+section h3{font-family:var(--label-font);font-variant-caps:var(--label-caps);text-transform:var(--label-tt);letter-spacing:var(--label-ls);font-size:var(--label-size);font-weight:var(--label-w);font-size-adjust:var(--label-adjust);color:var(--faint);margin:var(--s4) 0 var(--s2)}
+.box{border-top:1px solid var(--line);padding:var(--s2) 0;margin:var(--s2) 0}
+.box ul{margin:0;padding-left:var(--s3)}.box li{margin-bottom:var(--s0)}
+.note{font-family:var(--sans);font-size:var(--u-sm);font-size-adjust:none;color:var(--muted);max-width:none}
+.note.k0{margin-top:var(--s1)}
+/* chips: results, facts, verdicts, severities */
+.prims{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip.prim{font-size:var(--u-sm);color:var(--fg);border-color:var(--line-strong);text-transform:none;letter-spacing:0;font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.chip.fact{color:var(--fg);border-color:var(--line-strong);text-transform:none;letter-spacing:0;font-weight:400;font-size:var(--u-sm)}
+.chip.fact.warn{color:var(--warn);background:var(--warn-weak);border-color:currentColor}
+.chip.fact.bad{color:var(--no);background:var(--no-weak);border-color:currentColor;font-weight:600}
+.chip.fact.block{display:block;margin-top:var(--s1)}
+.verdict{font-family:var(--mono);font-size:var(--u-xs);font-size-adjust:none;color:var(--muted);word-break:break-all}
+/* KPI tiles that filter the timeline */
+.kpis{grid-template-columns:repeat(auto-fit,minmax(10rem,1fr))}
+.kpis > div{padding-left:var(--s3)}
+.kpis > .kpi{cursor:pointer}
+.kpis > .kpi:hover{background:var(--sunk)}
+.kpis > .kpi.on{background:var(--accent-weak)}
+.kpis .n{font-size:var(--t-h2);color:var(--fg)}
+.kpis.sub{margin-top:var(--s2)}
+/* player */
+.pbar .hint{align-self:center}
+#track{position:relative;height:2.4rem;background:var(--sunk);border:1px solid var(--line-strong);cursor:pointer;margin:var(--s1) 0 var(--s2)}
+#track .tick{position:absolute;top:0;width:2px;height:100%;background:currentColor}
+#track .tick.flag{background:var(--no);width:3px}
+#track .pause{position:absolute;top:0;height:100%;background:var(--line-strong);opacity:.45}
+#track .cur{position:absolute;top:-.2rem;width:3px;height:calc(100% + .4rem);background:var(--fg)}
+#term{font-family:var(--mono);font-size:var(--u-xs);line-height:1.25;font-size-adjust:none;white-space:pre;overflow:auto;padding:var(--s2);background:var(--sunk);color:var(--fg);border:1px solid var(--line-strong);border-radius:var(--r);height:62vh}
+#term:fullscreen{height:100vh;font-size:var(--u-sm);border-radius:0}
+#evnow{margin-top:var(--s2);padding:var(--s2) 0;border-top:1px solid var(--line);min-height:2.4rem;font-family:var(--sans);font-size:var(--u-sm);font-size-adjust:none}
+/* kinds: identity = series slots (<=6 hues), states = state tokens. Mapping in REPORT-DS.md */
+.k-user{color:var(--cat-3)}.k-ai{color:var(--cat-1)}.k-menu{color:var(--cat-2)}.k-skill,.k-mcp{color:var(--cat-4)}.k-agent{color:var(--cat-6)}
+.k-tool,.k-file{color:var(--faint)}.k-perm{color:var(--warn)}.k-stop{color:var(--fg)}
+.kd{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;background:currentColor;flex:none}
+/* timeline */
+.filters{display:flex;flex-wrap:wrap;gap:var(--s1);margin-bottom:var(--s2);align-items:center;padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
+.chipf{display:inline-flex;align-items:center;gap:var(--s0);padding:var(--s0) var(--s1);border:1px solid var(--line-strong);border-radius:var(--r);font-family:var(--sans);font-size:var(--u-sm);font-size-adjust:none;cursor:pointer;user-select:none;color:var(--fg)}
+.chipf:has(input:not(:checked)){color:var(--muted)}
+.chipf input{margin:0 var(--s0) 0 0}
+.chipf .kd{margin-right:var(--s0)}
+#search{min-width:14rem}
+#tl{max-height:72vh;overflow:auto;border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong)}
+.ev{display:grid;grid-template-columns:6rem 1rem 9rem 1fr;gap:var(--s1);padding:var(--s0) var(--s1);border-bottom:1px solid var(--line);border-left:2px solid transparent;cursor:pointer;align-items:start;font-family:var(--sans);font-size:var(--u-sm);font-size-adjust:none}
+.ev:hover{background:var(--sunk)}
+.ev.sel{background:var(--accent-weak);border-left-color:var(--accent)}
+.ev.flag{border-left-color:var(--no)}
+.ev .t{color:var(--muted);font-variant-numeric:tabular-nums}
+.ev .fl{color:var(--no);font-weight:600}
+.ev .k{display:inline-flex;align-items:center;gap:var(--s0);min-width:0;overflow:hidden}
+.ev .k .kt{color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:var(--u-xs);text-transform:uppercase;letter-spacing:.06em}
+.ev .ti{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.open .ti{white-space:normal}
+.ev pre{grid-column:1/-1;margin:var(--s0) 0;white-space:pre-wrap;word-break:break-word;background:var(--sunk);padding:var(--s2);border-radius:var(--r);max-height:26rem;overflow:auto;font-size:var(--u-xs);color:var(--fg)}
+.ev .evj{grid-column:1/-1}
+.ev .src{font-size:var(--u-xs);color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.pauserow{padding:var(--s1);text-align:center;color:var(--muted);background:var(--sunk);border-bottom:1px dashed var(--line-strong);font-family:var(--sans);font-size:var(--u-xs);font-size-adjust:none}
+/* analysis */
+th.num,td.num{text-align:right;white-space:nowrap}
+td.num{padding-right:var(--s2)}
+.st{font-family:var(--sans);font-size:var(--u-xs);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size-adjust:none;border-radius:var(--r);padding:var(--s0) .6rem;white-space:nowrap;color:var(--muted);background:var(--sunk)}
+.st-ok{color:var(--ok);background:var(--ok-weak)}.st-partial{color:var(--warn);background:var(--warn-weak)}.st-ko{color:var(--no);background:var(--no-weak)}
+a.jump{color:var(--accent);cursor:pointer;text-decoration:underline}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--s4)}
+.colhead{font-family:var(--label-font);font-variant-caps:var(--label-caps);text-transform:var(--label-tt);letter-spacing:var(--label-ls);font-size:var(--label-size);font-weight:var(--label-w);font-size-adjust:var(--label-adjust);color:var(--faint);border-bottom:1px solid var(--line-strong);padding-bottom:var(--s1);margin-bottom:var(--s2)}
+.find{border-top:1px solid var(--line);border-left:2px solid var(--line-strong);padding:var(--s2) 0 var(--s2) var(--s2);margin-bottom:var(--s1)}
+.find.s-high{border-left-color:var(--no)}.find.s-medium{border-left-color:var(--warn)}
+.find h3{margin:0 0 var(--s1);font-family:var(--serif);font-variant-caps:normal;text-transform:none;letter-spacing:0;font-size:var(--t-body);font-weight:600;font-size-adjust:.5;color:var(--fg)}
+.find > div{margin-top:var(--s0)}
+.find .reco{margin-top:var(--s2);padding:var(--s1) var(--s2);background:var(--accent-weak);border-radius:var(--r)}
+.sev{font-family:var(--sans);font-size:var(--u-xs);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size-adjust:none;border-radius:var(--r);padding:var(--s0) .6rem;margin-right:var(--s1);color:var(--muted);background:var(--sunk)}
+.sev-high{color:var(--no);background:var(--no-weak)}.sev-medium{color:var(--warn);background:var(--warn-weak)}
+.quote{border-left:2px solid var(--line-strong);padding:var(--s0) var(--s2);margin:var(--s1) 0 var(--s2);font-style:italic}
+details.cv summary{font-weight:600}
+.cvbar{display:flex;gap:var(--s2);align-items:center;margin-bottom:var(--s3);flex-wrap:wrap}
+.canvas{display:grid;grid-template-columns:repeat(3,1fr);grid-template-areas:"who pain want" "who out want" "how how test";gap:0 var(--s4)}
+.canvas.loose{grid-template-areas:none;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr))}
+.canvas.loose > .cv{grid-area:auto}
+.cv > summary{list-style:none;margin:0;display:flex;gap:var(--s2);align-items:flex-start;font-weight:400}
+.cv > summary::-webkit-details-marker{display:none}
+.cv[open] > summary{margin-bottom:var(--s2)}
+.cv > summary .ic{color:var(--muted);font-size:var(--t-body);line-height:1.2}
+.cv > summary .hd{flex:1;min-width:0}
+.cv > summary .hd b{display:block;font-family:var(--label-font);font-variant-caps:var(--label-caps);text-transform:var(--label-tt);letter-spacing:var(--label-ls);font-size:var(--label-size);font-weight:var(--label-w);font-size-adjust:var(--label-adjust);color:var(--fg)}
+.cv > summary .hd span{font-size:var(--t-sm);color:var(--muted)}
+.cv > summary .ch{font-family:var(--sans);font-weight:600;color:var(--faint);transition:transform .15s}
+.cv[open] > summary .ch{transform:rotate(90deg)}
+.cv .bd ul{margin:0;padding-left:var(--s3)}.cv .bd li{margin-bottom:var(--s0)}
+.cv-who{grid-area:who}.cv-pain{grid-area:pain}.cv-want{grid-area:want}.cv-out{grid-area:out}.cv-how{grid-area:how}.cv-test{grid-area:test}
+@media(max-width:1000px){.canvas{grid-template-columns:1fr;grid-template-areas:"who" "pain" "want" "out" "how" "test"}}
+/* agent tree: identity = series slot of the agent */
+.node{border-top:1px solid var(--line);padding:var(--s1) 0;margin:0;font-family:var(--sans);font-size:var(--u-sm);font-size-adjust:none}
+.node .nm{font-weight:600;display:flex;align-items:center;gap:var(--s1)}
+.node .mt{font-size:var(--u-xs);color:var(--muted);font-variant-numeric:tabular-nums}
+.node.r-conductor .nm{color:var(--muted)}
+.kids{margin-left:var(--s4);border-left:1px solid var(--line-strong);padding-left:var(--s3)}
+.se-x{color:var(--faint)}
+.viz .ln.se-x{stroke-dasharray:var(--s0) var(--s0)}
+.mg{height:.6rem;background:var(--seq-3);display:inline-block;vertical-align:middle}
+#cChart{border-top:1px solid var(--line);padding-top:var(--s2)}
+#cChart svg{cursor:crosshair}
+#cChart .viz .pz{fill:var(--sunk);stroke:none}
+ul.pilot{list-style:none;padding:0;margin:0}
+ul.pilot li{padding:var(--s1) 0 var(--s1) var(--s2);border-top:1px solid var(--line);font-family:var(--sans);font-size:var(--u-sm);font-size-adjust:none}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+@media(max-width:640px){.ev{grid-template-columns:5rem 1rem 1fr}.ev .ti{grid-column:1/-1}}
+</style>
+<div class="wrap wide mode-outil">
+<div class="bar"><span class="mark">{{L:title}}</span><span class="who">__RUN_ID__</span><span class="sp"></span><button class="tgl" id="tgl" type="button">{{L:theme}}</button></div>
+<h1 class="t1">{{L:title}} __RUN_ID__</h1><p class="hint" id="subtitle"></p>
+<nav class="tabs" id="tabs"><!--tab:context--><a href="#context" data-tab="context">{{L:tab_context}}</a><!--/tab:context--><!--tab:synth--><a href="#synth" data-tab="synth">{{L:tab_synth}}</a><!--/tab:synth--><!--tab:player--><a href="#player" data-tab="player">{{L:tab_player}}</a><!--/tab:player--><!--tab:timeline--><a href="#timeline" data-tab="timeline">{{L:tab_timeline}}</a><!--/tab:timeline--><!--tab:costs--><a href="#costs" data-tab="costs">{{L:tab_costs}}</a><!--/tab:costs--><!--tab:analysis--><a href="#analysis" data-tab="analysis">{{L:tab_analysis}}</a><!--/tab:analysis--><!--tab:findings--><a href="#findings" data-tab="findings">{{L:tab_findings}}</a><!--/tab:findings--><!--tab:pilotnotes--><a href="#pilotnotes" data-tab="pilotnotes">{{L:tab_pilotnotes}}</a><!--/tab:pilotnotes--></nav>
+<main>
+<!--tab:context--><section id="context"><h2>{{L:h_context}}</h2>
+<div class="cvbar"><button class="ghost" onclick="cvAll(true)">{{L:expand_all}}</button><button class="ghost" onclick="cvAll(false)">{{L:collapse_all}}</button><span class="note">{{L:cv_hint}}</span></div>
+<div class="canvas" id="canvas"></div>
+</section><!--/tab:context-->
+<!--tab:synth--><section id="synth"><h2>{{L:h_synth}}</h2>
+<h3>{{L:h_result}}</h3><div class="prims" id="prim"></div>
+<h3>{{L:h_figures}}</h3><div class="kpis" id="kpis"></div>
+<h3>{{L:h_facts}}</h3><div class="facts" id="facts"></div>
+<h3>{{L:h_verdicts}}</h3><div class="box verdict" id="verdicts"></div></section><!--/tab:synth-->
+
+<!--tab:player--><section id="player"><h2>{{L:h_player}}</h2>
+<div class="ctl pbar">
+<button class="ghost" id="bFirst" title="{{L:t_first}}">|&lt;</button><button class="ghost" id="bPrev" title="{{L:t_prev}}">&lt;</button>
+<button class="ghost" id="bPlay" title="{{L:t_play}}">{{L:play}}</button><button class="ghost" id="bNext" title="{{L:t_next}}">&gt;</button><button class="ghost" id="bLast" title="{{L:t_last}}">&gt;|</button>
+<label><span>{{L:speed}}</span><select id="speed"><option value="1500">{{L:speed_slow}}</option><option value="700" selected>{{L:speed_normal}}</option><option value="250">{{L:speed_fast}}</option></select></label>
+<button class="ghost" id="bFull" title="{{L:t_full}}">{{L:fullscreen}}</button>
+<span class="hint" id="scrinfo"></span>
+</div>
+<div id="track" title="{{L:t_track}}"></div>
+<div id="term">{{L:loading}}</div>
+<div id="evnow"></div>
+<div class="note">{{L:player_note}}</div>
+</section><!--/tab:player-->
+
+<!--tab:timeline--><section id="timeline"><h2>{{L:h_timeline}}</h2>
+<div class="filters" id="filters"></div>
+<div id="tl"></div>
+</section><!--/tab:timeline-->
+
+<!--tab:costs--><section id="costs"><h2>{{L:h_costs}}</h2>
+<div class="box note" id="cNote"></div>
+<h3>{{L:h_tree}}</h3><div id="cTree"></div>
+<h3>{{L:h_cum}}</h3>
+<div class="ctl"><label><span>{{L:metric}}</span><select id="cMetric"><option value="o">{{L:m_out}}</option><option value="cw">{{L:m_cw}}</option><option value="cr">{{L:m_cr}}</option><option value="all">{{L:m_all}}</option><option value="usd">{{L:m_usd}}</option></select></label><span class="hint">{{L:chart_hint}}</span></div>
+<div id="cChart"></div>
+<h3>{{L:h_by_agent}}</h3><div id="cAgents"></div>
+<h3>{{L:h_by_skill}}</h3><div id="cSkill"></div>
+<h3>{{L:h_by_tool}}</h3><div id="cTools"></div>
+<h3>{{L:h_heavy}}</h3><div id="cTop"></div>
+</section><!--/tab:costs-->
+<!--tab:analysis--><section id="analysis"><h2>{{L:h_analysis}}</h2>
+<p class="note" id="goal"></p>
+<div class="tw"><table><thead><tr><th>{{L:th_objective}}</th><th>{{L:th_verdict}}</th><th>{{L:th_proof}}</th></tr></thead><tbody id="obj"></tbody></table></div>
+</section><!--/tab:analysis-->
+
+<!--tab:findings--><section id="findings"><h2>{{L:h_findings}}</h2><div class="cols"><div><div class="colhead">{{L:col_product}}</div><div id="fproduct"></div></div><div><div class="colhead">{{L:col_bench}}</div><div id="fbench"></div></div></div></section><!--/tab:findings-->
+
+<!--tab:pilotnotes--><section id="pilotnotes"><h2>{{L:h_pilot}}</h2><ul class="pilot" id="pilot"></ul><p class="note">{{L:pilot_note}}</p></section><!--/tab:pilotnotes-->
+</main>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const SCREENS_B64 = "__SCREENS_B64__";
+const L = /*__LABELS__*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtL = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] ?? '');
+const hm = t => new Date(t).toLocaleTimeString();   // browser time zone
+const HAS = new Set(D.tabs);
+const NAME = D.persona;
+const KINDS = {user:fmtL(L.kind_user, {name:NAME}).toUpperCase(), ai:L.kind_ai, menu:L.kind_menu, perm:L.kind_perm, skill:L.kind_skill, mcp:L.kind_mcp, agent:L.kind_agent, file:L.kind_file, tool:L.kind_tool, stop:L.kind_stop};
+const kd = k => `<i class="kd k-${k}"></i>`;   // kind swatch: colour comes from the k-<kind> class (tokens in the CSS)
+const on = new Set(['user','ai','menu','perm','skill','mcp','agent','stop']);
+const A = D.analysis;
+
+// ---- tabs
+function showTab(id){
+  if (!HAS.has(id)) id = D.tabs[0];
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('active', s.id === id));
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('active', a.dataset.tab === id));
+  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  window.scrollTo(0, 0);
+}
+window.showTab = showTab;
+document.querySelectorAll('#tabs a').forEach(a => a.onclick = ev => { ev.preventDefault(); showTab(a.dataset.tab); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('a.jump, .kpi')) ev.target.click(); });
+// ---- theme toggle (design-system pattern: stamps data-theme on <html>)
+$('#tgl').addEventListener('click', () => { const r = document.documentElement; let n = r.getAttribute('data-theme'); if (!n) n = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; r.setAttribute('data-theme', n === 'dark' ? 'light' : 'dark'); if (typeof chartRedraw === 'function') chartRedraw(); });
+
+// ---- context
+if (HAS.has('context')) {
+  const C = D.context || {}, P = C.persona || {};
+  const sec = re => { const k = Object.keys(P).find(k => re.test(k)); return k ? P[k] : []; };
+  const ul = a => a.length ? '<ul>' + a.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : '';
+  const teaser = a => esc((a[0] || '').replace(/[*`]/g, '').slice(0, 90)) + (a.length > 1 ? ` <b>+${a.length - 1}</b>` : '');
+  const card = (cls, ic, title, items, body, open) => `<details class="cv ${cls}"${open ? ' open' : ''}><summary><span class="ic">${ic}</span><span class="hd"><b>${title}</b><span>${teaser(items)}</span></span><span class="ch">&gt;</span></summary><div class="bd">${body || ul(items)}</div></details>`;
+  const who = sec(/^(Who|Qui)/), pain = sec(/problem|probl/i), want = sec(/want|veut/i), out = sec(/out of scope|hors/i), how = sec(/behav|comporte/i);
+  const name = (C.persona_title || NAME || '').replace(/^Persona:\s*/, '');
+  const cards = [];
+  if (who.length) cards.push(card('cv-who', '&#9787;', esc(L.cx_persona) + (name ? ': ' + esc(name) : ''), who, '', true));
+  if (pain.length) cards.push(card('cv-pain', '&#9888;', esc(L.cx_pain), pain, '', true));
+  if (want.length) cards.push(card('cv-want', '&#10003;', esc(L.cx_want), want, '', true));
+  if (out.length) cards.push(card('cv-out', '&#10007;', esc(L.cx_out), out, '', false));
+  if (how.length) cards.push(card('cv-how', '&#9881;', esc(L.cx_how), how, '', false));
+  if (C.first_prompt || (C.rules || []).length) {
+    const testBody = `<b>${esc(L.cx_task)} ${esc(C.task)}</b>${A.task ? ' · ' + esc(A.task) : ''}`
+      + (C.first_prompt ? `<div class="note k0">${esc(L.cx_frozen)}</div><div class="quote">${esc(C.first_prompt)}</div>` : '')
+      + (C.rules_goal || []).map(g => `<div>${esc(g)}</div>`).join('')
+      + ((C.rules || []).length ? `<details><summary>${esc(L.cx_rules)} (${C.rules.length})</summary>${ul(C.rules)}</details>` : '');
+    cards.push(card('cv-test', '&#9654;', esc(L.cx_test) + (C.task ? ' ' + esc(C.task) : ''), [C.first_prompt || ''], testBody, false));
+  }
+  $('#canvas').innerHTML = cards.join('');
+  if (cards.length < 6) $('#canvas').classList.add('loose');
+}
+window.cvAll = open => document.querySelectorAll('#canvas details.cv').forEach(d => d.open = open);
+
+// ---- synthesis
+$('#subtitle').textContent = fmtL(L.subtitle, {task:A.task || '', from:hm(D.first), to:hm(D.last), total:D.total_min, active:D.active_min});
+$('#prim').innerHTML = (A.primary ? `<span class="chip prim">${esc(A.primary)}</span>` : '') + (A.score ? `<span class="chip prim score">${esc(A.score)}</span>` : '');
+const kp = [['user', fmtL(L.kpi_user, {name:NAME})], ['menu', L.kpi_menu], ['perm', L.kpi_perm], ['skill', L.kpi_skill], ['mcp', L.kpi_mcp], ['ai', L.kpi_ai]];
+$('#kpis').innerHTML = kp.map(([k,l]) => `<div class="kpi" data-k="${k}" tabindex="0" role="button"><span class="n">${D.counts[k]||0}</span><span class="l">${esc(l)}</span></div>`).join('') + `<div class="kpi" data-k=""><span class="n">${D.active_min} min</span><span class="l">${esc(L.kpi_active)}</span></div>`
+ + (D.cost && D.cost.priced && HAS.has('costs') ? `<div class="kpi" data-k="" onclick="showTab('costs')"><span class="n">${D.cost.series.reduce((s,p)=>s+(p.usd||0),0).toFixed(2)} USD</span><span class="l">${esc(L.kpi_cost)}</span></div>` : '');
+document.querySelectorAll('.kpi').forEach(el => el.onclick = () => {
+  const k = el.dataset.k; if (!k || !HAS.has('timeline')) return;
+  const solo = on.size === 1 && on.has(k);
+  on.clear(); if (solo) Object.keys(KINDS).filter(x => x!=='tool' && x!=='file').forEach(x => on.add(x)); else on.add(k);
+  document.querySelectorAll('.kpi').forEach(x => x.classList.toggle('on', !solo && x.dataset.k === k));
+  drawFilters(); drawTL(); showTab('timeline');
+});
+$('#facts').innerHTML = (A.facts||[]).map(f => `<span class="chip fact ${esc(f.level||'')}">${esc(f.text)}</span>`).join('');
+$('#verdicts').innerHTML = D.verdicts.length ? D.verdicts.map(esc).join('<br>') : esc(L.no_verdict);
+
+// ---- timeline
+function drawFilters(){
+  $('#filters').innerHTML = Object.entries(KINDS).map(([k,l]) => `<label class="chipf"><input type="checkbox" data-k="${k}" ${on.has(k)?'checked':''}>${kd(k)}${esc(l)} (${D.counts[k]||0})</label>`).join('')
+   + `<label class="chipf"><input type="checkbox" id="onlyflag">${esc(L.only_flag)}</label><input id="search" placeholder="${esc(L.search)}">`;
+  document.querySelectorAll('#filters input[data-k]').forEach(i => i.onchange = () => { i.checked ? on.add(i.dataset.k) : on.delete(i.dataset.k); drawTL(); });
+  $('#onlyflag').onchange = drawTL; $('#search').oninput = drawTL;
+}
+function drawTL(){
+  const q = ($('#search')?.value || '').toLowerCase(), fl = $('#onlyflag')?.checked;
+  let h = '', pi = 0;
+  for (const e of D.events) {
+    while (pi < D.pauses.length && D.pauses[pi].b <= e.t) { h += `<div class="pauserow">${esc(fmtL(L.pause, {a:hm(D.pauses[pi].a), b:hm(D.pauses[pi].b), min:Math.round((D.pauses[pi].b-D.pauses[pi].a)/60000)}))}</div>`; pi++; }
+    if (!on.has(e.kind) || (fl && !e.flag)) continue;
+    if (q && !(e.title + ' ' + e.detail).toLowerCase().includes(q)) continue;
+    h += `<div class="ev${e.flag?' flag':''}" id="ev-${e.id}" data-id="${e.id}"><span class="t">${hm(e.t)}</span><span class="fl">${e.flag||''}</span><span class="k k-${e.kind}"><i class="kd"></i><span class="kt">${esc(KINDS[e.kind])}</span></span><span class="ti">${esc(e.title)} ${e.src==='sub'?`<span class="src">${esc(L.sub_tag)}</span>`:''}</span></div>`;
+  }
+  $('#tl').innerHTML = h || `<p class="note">${esc(L.no_events)}</p>`;
+  document.querySelectorAll('.ev').forEach(el => el.onclick = ev => { if (ev.target.closest('pre')) return; toggle(+el.dataset.id); });
+}
+function toggle(id, forceOpen){
+  const el = document.getElementById('ev-' + id); if (!el) return;
+  const e = D.events[id]; const open = el.classList.contains('open');
+  if (open && !forceOpen) { el.classList.remove('open'); el.querySelector('pre')?.remove(); return; }
+  if (!open) { el.classList.add('open'); el.insertAdjacentHTML('beforeend', (e.detail ? `<pre>${esc(e.detail)}</pre>` : '') + (HAS.has('player') ? `<div class="evj"><a class="jump" tabindex="0" onclick="event.stopPropagation();showTab('player')">${esc(L.see_screen)}</a></div>` : '')); }
+  selectEv(id); seekTime(e.t, false);
+}
+function selectEv(id){ document.querySelectorAll('.ev.sel').forEach(x => x.classList.remove('sel')); document.getElementById('ev-'+id)?.classList.add('sel'); }
+function jump(id){
+  const e = D.events[id]; if (!on.has(e.kind)) { on.add(e.kind); drawFilters(); }
+  if ($('#onlyflag')?.checked && !e.flag) $('#onlyflag').checked = false;
+  drawTL(); showTab('timeline'); const el = document.getElementById('ev-' + id); if (!el) return;
+  toggle(id, true); el.scrollIntoView({block:'center'});
+}
+window.jump = jump;
+
+// ---- player
+let S = [], idx = 0, timer = null;
+const span = () => [D.first, D.last];
+function x(t){ const [a,b] = span(); return b > a ? Math.max(0, Math.min(100, (t-a)/(b-a)*100)) : 0; }
+function drawTrack(){
+  let h = D.pauses.map(p => `<div class="pause" style="left:${x(p.a)}%;width:${x(p.b)-x(p.a)}%" title="${esc(L.pause_title)}"></div>`).join('');
+  h += D.events.filter(e => ['user','menu','skill','agent'].includes(e.kind) || e.flag).map(e => `<div class="tick k-${e.kind}${e.flag?' flag':''}" style="left:${x(e.t)}%;${e.flag?'':'height:60%;top:20%'}" title="${hm(e.t)} ${esc(KINDS[e.kind])}: ${esc(e.title.slice(0,80))}"></div>`).join('');
+  h += '<div class="cur" id="cur"></div>';
+  $('#track').innerHTML = h;
+}
+function show(i){
+  if (!S.length) return; idx = Math.max(0, Math.min(S.length-1, i)); const s = S[idx];
+  $('#term').textContent = s.text; $('#cur').style.left = x(s.t) + '%';
+  $('#scrinfo').textContent = fmtL(L.scrinfo, {time:hm(s.t), n:idx+1, total:S.length, label:s.label});
+  // nearest event at or before this screen
+  let best = null; for (const e of D.events) { if (e.t <= s.t + 1500) best = e; else break; }
+  $('#evnow').innerHTML = best ? `<b>${hm(best.t)} ${esc(KINDS[best.kind])}</b> ${esc(best.title)} <a class="jump" tabindex="0" onclick="jump(${best.id})">${esc(L.see_timeline)}</a>` : '';
+}
+function seekTime(t, scroll){ if (!S.length) return; let i = 0; while (i+1 < S.length && S[i+1].t <= t + 1500) i++; show(i); if (scroll) document.getElementById('player').scrollIntoView({block:'start'}); }
+if (HAS.has('player')) {
+  $('#bFirst').onclick = () => show(0); $('#bLast').onclick = () => show(S.length-1);
+  $('#bPrev').onclick = () => show(idx-1); $('#bNext').onclick = () => show(idx+1);
+  $('#bPlay').onclick = () => { if (timer) { clearInterval(timer); timer = null; $('#bPlay').classList.remove('on'); $('#bPlay').textContent = L.play; return; }
+    $('#bPlay').classList.add('on'); $('#bPlay').textContent = L.pause_btn;
+    timer = setInterval(() => { if (idx >= S.length-1) return $('#bPlay').click(); show(idx+1); }, +$('#speed').value); };
+  $('#speed').onchange = () => { if (timer) { $('#bPlay').click(); $('#bPlay').click(); } };
+  $('#bFull').onclick = () => $('#term').requestFullscreen?.();
+  $('#track').onclick = ev => { const r = $('#track').getBoundingClientRect(); const [a,b] = span(); seekTime(a + (ev.clientX - r.left)/r.width*(b-a), false); };
+  document.addEventListener('keydown', ev => {
+    if (ev.target.tagName === 'INPUT' || ev.target.tagName === 'SELECT') return;
+    if (ev.key === 'ArrowRight') { show(idx+1); ev.preventDefault(); }
+    else if (ev.key === 'ArrowLeft') { show(idx-1); ev.preventDefault(); }
+    else if (ev.key === 'f' || ev.key === 'F') $('#bFull').click();
+    else if (ev.key === ' ' && document.activeElement === document.body) { $('#bPlay').click(); ev.preventDefault(); }
+  });
+}
+async function loadScreens(){
+  if (!HAS.has('player')) return;
+  try {
+    const bin = Uint8Array.from(atob(SCREENS_B64), c => c.charCodeAt(0));
+    const txt = await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    S = JSON.parse(txt); drawTrack(); show(0);
+  } catch (e) { $('#term').textContent = L.screens_err + ' ' + e; }
+}
+
+// ---- costs and agent flows
+if (HAS.has('costs')) (() => {
+  const C = D.cost || {agents:[], series:[]}, P = !!C.priced;
+  const fmt = n => n >= 1e6 ? (n/1e6).toFixed(2) + ' M' : n >= 1e3 ? (n/1e3).toFixed(1) + ' k' : String(Math.round(n));
+  const usd = p => P ? (p.usd || 0) : 0;
+  const money = u => `${u.toFixed(2)} USD`;
+  const sumUsd = pred => C.series.filter(pred).reduce((s, p) => s + usd(p), 0);
+  const val = (p, m) => m === 'all' ? p.i + p.o + p.cr + p.cw : m === 'usd' ? usd(p) : p[m];
+  // agent identity = series slot, assigned by position in the agent list (stable); slots 1..6 only, the rest share the faint dashed class
+  const ASLOT = {main:1, pilot:4}; let nx = 0; const FREE = [2, 3, 5, 6];
+  C.agents.forEach(a => { if (!(a.id in ASLOT)) ASLOT[a.id] = FREE[nx++] || 0; });
+  const acls = id => 'se-' + (ASLOT[id] || 'x');
+  const agentOf = id => C.agents.find(a => a.id === id) || {label:id};
+  const tot = C.series.reduce((s, p) => s + p.i + p.o + p.cr + p.cw, 0);
+  const prodUsd = sumUsd(p => (C.agents.find(a => a.id === p.a) || {}).scope !== 'bench'), benchUsd = sumUsd(p => (C.agents.find(a => a.id === p.a) || {}).scope === 'bench');
+  const pr = C.prices || {};
+  $('#cNote').innerHTML = esc(L.cost_note) + '<br>'
+    + (P ? `<b>${esc(L.cost_est)}</b> ` + esc(fmtL(L.cost_prices, {pin:pr.P_IN, pout:pr.P_OUT, pcr:pr.P_CR, pcw5:pr.P_CW5, pcw1h:pr.P_CW1H}))
+           + `<div class="kpis sub"><div><span class="n">${money(prodUsd + benchUsd)}</span><span class="l">${esc(L.cost_total)}</span></div><div><span class="n">${money(prodUsd)}</span><span class="l">${esc(L.cost_product)}</span></div><div><span class="n">${money(benchUsd)}</span><span class="l">${esc(L.cost_bench)}</span></div></div>`
+           + ((C.warnings || []).length ? `<div class="chip fact warn block">${esc(L.warnings)} ${C.warnings.map(esc).join(' · ')}</div>` : '')
+         : `<b>${esc(L.cost_none)}</b>`);
+  if (!P) $('#cMetric option[value="usd"]').remove();
+  // tree
+  const node = a => `<div class="node r-${a.role}"><div class="nm">${a.role==='conductor'?'':`<i class="kd ${acls(a.id)}"></i>`}${esc(a.label)}</div><div class="mt">${a.role==='conductor'?esc(L.unmeasured):`${esc((a.models||[]).join(', '))} · ${esc(a.mode||'')} · ${a.msgs} ${esc(L.messages)} · ${a.tools} ${esc(L.tools)} · ${hm(a.t0)}-${hm(a.t1)}`}</div>`
+    + (a.role==='conductor' ? '' : `<div class="mt">${esc(L.out)} ${fmt(a.o)} · ${esc(L.cw)} ${fmt(a.cw)} · ${esc(L.cr)} ${fmt(a.cr)} · ${esc(L.in)} ${fmt(a.i)} · <b>${tot ? Math.round((a.i+a.o+a.cr+a.cw)/tot*100) : 0} % ${esc(L.of_total)}</b>${P?` · <b>${money(sumUsd(p=>p.a===a.id))}</b>`:''} · ${esc(a.scope==='bench'?L.scope_bench:L.scope_product)}</div>`) + '</div>';
+  const kids = pid => C.agents.filter(a => a.parent === pid);
+  const tree = a => node(a) + (kids(a.id).length ? `<div class="kids">${kids(a.id).map(tree).join('')}</div>` : '');
+  const root = C.agents.some(a => a.id === 'pilot') ? {id:'conductor', role:'conductor', label:L.conductor} : null;
+  $('#cTree').innerHTML = '<div class="tree">' + (root ? tree(root) : C.agents.filter(a => a.parent === 'pilot' || a.parent === 'conductor' || a.id === 'main').map(tree).join('')) + '</div>';
+  // tables
+  const table = (rows, cols) => `<div class="tw"><table><thead><tr>${cols.map(c => `<th class="${c.num?'num':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(c => `<td class="${c.num?'num':''}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const agg = key => { const m = {}; for (const p of C.series) { const k = key(p); if (k == null) continue; (Array.isArray(k) ? k : [k]).forEach((kk, _, arr) => { const g = m[kk] ||= {k:kk, n:0, i:0, o:0, cr:0, cw:0, usd:0}; const w = 1/arr.length; g.n += w; g.i += p.i*w; g.o += p.o*w; g.cr += p.cr*w; g.cw += p.cw*w; g.usd += usd(p)*w; }); } return Object.values(m); };
+  const maxAll = rows => Math.max(1, ...rows.map(r => r.i + r.o + r.cr + r.cw));
+  const cols = (label, rows) => { const mx = maxAll(rows); return [
+    {h:label, f:r => esc(r.k)}, {h:L.messages, num:1, f:r => Math.round(r.n)}, {h:L.out, num:1, f:r => fmt(r.o)}, {h:L.cw, num:1, f:r => fmt(r.cw)},
+    {h:L.cr, num:1, f:r => fmt(r.cr)}, {h:L.in, num:1, f:r => fmt(r.i)},
+    ...(P ? [{h:'USD', num:1, f:r => r.usd.toFixed(2)}] : []),
+    {h:L.share, f:r => `<span class="mg" style="width:${Math.round((r.i+r.o+r.cr+r.cw)/mx*160)}px"></span> ${tot?Math.round((r.i+r.o+r.cr+r.cw)/tot*100):0} %`}]; };
+  const sortT = rows => rows.sort((a, b) => (b.i+b.o+b.cr+b.cw) - (a.i+a.o+a.cr+a.cw));
+  let r;
+  r = sortT(agg(p => agentOf(p.a).label)); $('#cAgents').innerHTML = table(r, cols(L.agent, r));
+  r = sortT(agg(p => p.a === 'main' ? p.skill : null)); $('#cSkill').innerHTML = table(r, cols(L.active_skill, r)) + `<p class="note">${esc(L.skill_note)}</p>`;
+  r = sortT(agg(p => p.tools.length ? p.tools.map(t => t.replace(/^mcp__/, 'mcp:')) : [L.text_only])).slice(0, 15); $('#cTools').innerHTML = table(r, cols(L.tool, r)) + `<p class="note">${esc(L.tool_note)}</p>`;
+  const nearest = t => { let b = null; for (const e of D.events) { if (e.t <= t + 2000) b = e; else break; } return b; };
+  const top = [...C.series].sort((a, b) => (b.o + b.cw) - (a.o + a.cw)).slice(0, 10);
+  $('#cTop').innerHTML = table(top.map(p => ({...p, k:''})), [
+    {h:L.time, f:p => hm(p.t)}, {h:L.agent, f:p => esc(agentOf(p.a).label)}, {h:L.tools, f:p => esc(p.tools.join(', ') || L.text_short)},
+    {h:L.out, num:1, f:p => fmt(p.o)}, {h:L.cw, num:1, f:p => fmt(p.cw)}, {h:L.cr, num:1, f:p => fmt(p.cr)},
+    ...(P ? [{h:'USD', num:1, f:p => usd(p).toFixed(3)}] : []),
+    {h:'', f:p => { const e = nearest(p.t); return e && HAS.has('timeline') ? `<a class="jump" tabindex="0" onclick="jump(${e.id})">${esc(L.timeline_link)}</a>` : ''; }}]) + `<p class="note">${esc(L.heavy_note)}</p>`;
+  // chart: drawn at the real width of its container (1 unit = 1 px, text stays 12 px), redrawn when the width changes
+  let lastW = 0;
+  function chart(force){
+    const box = $('#cChart'), w = Math.round(box.clientWidth);
+    if (!C.series.length) { box.innerHTML = `<p class="note">${esc(L.no_data)}</p>`; return; }
+    if (!w || (w === lastW && !force)) return;
+    lastW = w;
+    const m = $('#cMetric').value, W = w, H = 260, pad = 52;
+    const t0 = D.first, t1 = Math.max(D.last, D.first + 1), X = t => pad + (t - t0) / (t1 - t0) * (W - pad - 10);
+    const ids = [...new Set(C.series.map(p => p.a))], cum = {}, lines = {};
+    ids.forEach(id => { cum[id] = 0; lines[id] = [[X(t0), 0]]; });
+    for (const p of C.series) { cum[p.a] += val(p, m); lines[p.a].push([X(p.t), cum[p.a]]); }
+    const mx = Math.max(1e-9, ...Object.values(cum)), Y = v => H - 28 - v / mx * (H - 44);
+    let s = `<svg class="viz" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+    D.pauses.forEach(p => s += `<rect class="pz" x="${X(p.a)}" y="10" width="${X(p.b)-X(p.a)}" height="${H-38}"/>`);
+    for (let k = 0; k <= 4; k++) { const v = mx * k / 4; s += `<line class="grid" x1="${pad}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad-6}" y="${Y(v)+4}" text-anchor="end">${m==='usd'?v.toFixed(2):fmt(v)}</text>`; }
+    s += `<line class="axis" x1="${pad}" x2="${W-10}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+    ids.forEach(id => { const pts = lines[id].map(([x, v]) => `${x.toFixed(1)},${Y(v).toFixed(1)}`).join(' '); s += `<polyline class="ln ${acls(id)}" points="${pts}"/>`; });
+    s += `<text x="${pad}" y="${H-6}">${hm(t0)}</text><text x="${W-10}" y="${H-6}" text-anchor="end">${hm(t1)}</text></svg>`;
+    s += '<div class="lgd">' + ids.map(id => `<span><i class="${acls(id)}"></i>${esc(agentOf(id).label)} : ${m==='usd'?money(cum[id]):fmt(cum[id])}</span>`).join('') + '</div>';
+    box.innerHTML = s;
+    if (HAS.has('timeline')) $('#cChart svg').onclick = ev => { const r = ev.currentTarget.getBoundingClientRect(); const t = t0 + ((ev.clientX - r.left) - pad) / (W - pad - 10) * (t1 - t0); const e = nearest(t); if (e) jump(e.id); };
+  }
+  window.chartRedraw = () => chart(true);
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(() => chart())).observe($('#cChart'));
+  if (P) $('#cMetric').value = 'usd';
+  $('#cMetric').onchange = () => chart(true); chart();
+})();
+
+// ---- analysis + findings
+const stc = v => ({ok:'st-ok', partial:'st-partial', ko:'st-ko'}[v] || 'st-unk');
+if (HAS.has('analysis')) {
+  $('#goal').textContent = A.goal || '';
+  $('#obj').innerHTML = (A.objectives||[]).map(o => `<tr><td><b>${esc(o.title)}</b><br><span class="note">${esc(o.goal||'')}</span></td><td><span class="st ${stc(o.verdict)}">${esc(o.verdict)}</span></td><td>${esc(o.analysis)}${o.ev!=null&&HAS.has('timeline')?` <a class="jump" tabindex="0" onclick="jump(${o.ev})">${esc(L.proof)}</a>`:''}</td></tr>`).join('');
+}
+if (HAS.has('findings')) {
+  const fcard = f => `<div class="find s-${esc(f.severity)}"><h3><span class="sev sev-${esc(f.severity)}">${esc(f.severity)}</span>${esc(f.title)}</h3><div>${esc(f.detail)}</div><div class="reco"><b>${esc(L.reco)}</b> ${esc(f.reco)}${f.ev!=null&&HAS.has('timeline')?` · <a class="jump" tabindex="0" onclick="jump(${f.ev})">${esc(L.see_in_timeline)}</a>`:''}</div></div>`;
+  $('#fproduct').innerHTML = (A.findings||[]).filter(f => f.scope==='product').map(fcard).join('');
+  $('#fbench').innerHTML = (A.findings||[]).filter(f => f.scope==='bench').map(fcard).join('');
+}
+if (HAS.has('pilotnotes')) $('#pilot').innerHTML = D.pilot.map(l => `<li>${esc(l)}</li>`).join('');
+
+const tabCount = {timeline: D.events.length, findings: (A.findings||[]).length, analysis: (A.objectives||[]).length, pilotnotes: D.pilot.length};
+document.querySelectorAll('#tabs a').forEach(a => { const c = tabCount[a.dataset.tab]; if (c) a.insertAdjacentHTML('beforeend', `<span class="cnt">${c}</span>`); });
+drawFilters(); drawTL(); loadScreens();
+showTab((location.hash || '#' + D.tabs[0]).slice(1).replace(/[^a-z]/g, '') || D.tabs[0]);
+</script>

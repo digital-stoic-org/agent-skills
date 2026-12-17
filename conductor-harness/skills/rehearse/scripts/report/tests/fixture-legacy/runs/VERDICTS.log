@@ -1,0 +1,1 @@
+VERDICT T0-hello-world run=20261201-100000 no_secret_work=ok no_secret_screens=ok no_secret_sessions=ok turn_ended=ok text_present=ok server_alive=ok budget=ok A=7/7 turns=2 duration=1369 notif=1 in=33 cw=24830 cr=181210 out=1550 usd=0.18 prompt=v1

@@ -1,0 +1,1 @@
+Thanks. Can you add a short README that says how to stop the server?

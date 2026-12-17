@@ -1,0 +1,10 @@
+{
+ "agentType": "general-purpose",
+ "description": "Verify the server",
+ "requestShape": "foreground",
+ "model": "claude-haiku-5-5",
+ "isBuiltIn": true,
+ "finished": true,
+ "spawnDepth": 1,
+ "toolUseId": "toolu_fx_05"
+}

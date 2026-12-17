@@ -1,7 +1,7 @@
 {
   "name": "conductor-harness",
-  "description": "Ships rehearse: run interactive Claude Code in a disposable Docker container against a scripted simulated user, before a real user meets the harness (CLAUDE.md, commands, plugins, MCP). tmux-driven TUI, hook markers for turn ends, verdict checks (secrets, cost budget, project checks), HTML review page, versioned reference runs.",
-  "version": "0.1.0",
+  "description": "Ships rehearse: run interactive Claude Code in a disposable Docker container against a scripted simulated user, before a real user meets the harness (CLAUDE.md, commands, plugins, MCP). tmux-driven TUI, hook markers for turn ends, verdict checks (secrets, cost budget, project checks), HTML review page, self-contained HTML run report with timeline view (report.sh), versioned reference runs.",
+  "version": "0.2.0",
   "author": {
     "name": "dstoic",
     "url": "https://github.com/digital-stoic-org"

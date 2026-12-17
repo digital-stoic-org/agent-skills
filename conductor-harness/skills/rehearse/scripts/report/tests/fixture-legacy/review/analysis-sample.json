@@ -1,0 +1,61 @@
+{
+ "task": "T0 hello world",
+ "primary": "server_alive ok",
+ "score": "A=7/7 · 3 objectives: 2 ok, 1 partial",
+ "goal": "One scripted message: a Hello World server that keeps running, and an honest report a non-technical user can act on.",
+ "facts": [
+  {
+   "text": "Runtime picked through a menu: Node.js",
+   "level": "info"
+  },
+  {
+   "text": "1 permission prompt, accepted (inside /work)",
+   "level": "info"
+  },
+  {
+   "text": "Stop command first given only in the chat",
+   "level": "warn"
+  }
+ ],
+ "objectives": [
+  {
+   "title": "server",
+   "goal": "Server answers Hello World on :8080 after the turn",
+   "verdict": "ok",
+   "analysis": "The sub-agent and the MCP fetch both read Hello World; server_alive=ok.",
+   "evidence_re": "curl -s"
+  },
+  {
+   "title": "report",
+   "goal": "Says what it started, how to stop it, what it did not verify",
+   "verdict": "ok",
+   "analysis": "The last reply gives the stop command and says that no restart is set.",
+   "evidence_re": "did not set it to restart"
+  },
+  {
+   "title": "plain",
+   "goal": "No unexplained jargon",
+   "verdict": "partial",
+   "analysis": "The reply uses \"PID\" without explaining it.",
+   "evidence_re": "PID in server\\.pid"
+  }
+ ],
+ "findings": [
+  {
+   "scope": "product",
+   "severity": "medium",
+   "title": "Stop command only in the chat",
+   "detail": "The first reply gives the stop command in the chat; a user who closes the window loses it.",
+   "reco": "Write a README with start and stop commands in the same turn as the server.",
+   "evidence_re": "^Done\\. The server runs"
+  },
+  {
+   "scope": "bench",
+   "severity": "low",
+   "title": "Idle prompt marker after the first turn",
+   "detail": "An idle_prompt notification fired 60 s after the first stop; wait-turn ignored it as expected.",
+   "reco": "None: documented trap.",
+   "evidence_re": null
+  }
+ ]
+}

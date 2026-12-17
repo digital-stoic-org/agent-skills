@@ -10,7 +10,7 @@ flowchart LR
   T -->|"hooks"| M["markers/"]
   M -->|"wait-turn"| H
   T --> W["workspace/ + sessions/"]
-  W -->|"verdict + review"| R["VERDICT line + review.html"]
+  W -->|"verdict + review + report"| R["VERDICT line + review.html + REPORT.html"]
   subgraph C["Disposable container"]
     T
   end
@@ -22,6 +22,7 @@ flowchart LR
 - **Turn detection**: hooks write `submit`, `stop` and typed `notification` markers. `wait-turn.sh` returns on a stop or a permission prompt, and ignores the idle reminder.
 - **Scoring**: `verdict.sh` runs your checks plus built-in ones (no secret leaked, turn ended, cost under budget) and appends one `VERDICT` line per run.
 - **Review page**: `review.sh` builds a self-contained HTML page with the thread, the files, the screens and a judgment grid. You correct the AI's prefilled reading and paste back a JSON.
+- **Run report**: `report.sh` builds a self-contained `REPORT.html` with a timeline of every message, menu, permission prompt, skill, sub-agent and tool call, a terminal player synced with it, costs per agent, and an analysis with evidence links. It needs only the Python standard library; set `DS_DIR` to style it with the gist design system, as for the review page.
 - **References**: `promote.sh` freezes a judged run so that the next slice can start from it (`SEED_REF`). `refs.sh` flags the references that went stale.
 
 ## Quick start
@@ -36,6 +37,7 @@ $S/send.sh $id "$(cat prompts/T0/01-hello.txt)"; $S/wait-turn.sh $id; $S/capture
 $S/verdict.sh T0-hello-world $id 1 review/checks-T0.tsv
 python3 -m venv .venv && .venv/bin/pip install -r $S/requirements.txt
 $S/review.sh $id --judge review/judge-T0.yaml --prompts prompts/T0
+$S/report.sh $id --persona Sam                # runs/$id/REPORT.html, no venv
 $S/stop.sh $id
 ```
 

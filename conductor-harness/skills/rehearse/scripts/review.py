@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Review page of one bench run -> runs/<id>/review.html (self-contained; optional design-system styling via DS_DIR).
 
-Usage: review.py <run-id> --judge review/judge-T1.yaml --prompts prompts/T1 [--persona Alex]
+Usage: review.py <run-id> --judge review/judge-T1.yaml --prompts prompts/T1 [--persona Sam]
 Reads only runs/<id>/ (sessions, markers, screens, workspace, m*-sent.txt, m*-prompt.txt),
 runs/VERDICTS.log, the prompts dir and the judge file. Prices: same P_* env vars as verdict.sh.
 Runs dir: RUNS env var (set by review.sh), else ./runs.

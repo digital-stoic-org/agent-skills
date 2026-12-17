@@ -1,0 +1,41 @@
+{
+ "_note": "Values of the synthetic fixture built with the default P_* prices and tests/fixture/review/analysis-sample.json. usd_list = sum of the per-message usd of all agents.",
+ "events": 19,
+ "screens": 6,
+ "pauses": 1,
+ "agents": [
+  "main",
+  "a1b2c3d4e5f6a7b8c",
+  "pilot"
+ ],
+ "tabs": [
+  "context",
+  "synth",
+  "player",
+  "timeline",
+  "costs",
+  "analysis",
+  "findings",
+  "pilotnotes"
+ ],
+ "counts": {
+  "user": 2,
+  "ai": 6,
+  "skill": 1,
+  "menu": 1,
+  "file": 2,
+  "tool": 2,
+  "perm": 1,
+  "agent": 1,
+  "mcp": 1,
+  "stop": 2
+ },
+ "usd_list": 0.147818,
+ "evidence": {
+  "server": 9,
+  "report": 12,
+  "plain": 12,
+  "Stop command only in the chat": 12,
+  "Idle prompt marker after the first turn": null
+ }
+}
