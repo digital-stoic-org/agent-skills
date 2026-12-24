@@ -120,7 +120,9 @@ body{
   font-size-adjust:.5;
   -webkit-font-smoothing:antialiased;
 }
-.wrap{max-width:64rem; margin:0 auto; padding:var(--s5) var(--s4) var(--s6)}
+/* Pleine largeur : ni la page ni un texte n'a de largeur maximale. Le texte
+   remplit son conteneur et revient à la ligne au bord de l'écran, jamais avant. */
+.wrap{margin:0; padding:var(--s5) var(--s4) var(--s6)}
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 /* Plancher de lecture : aucun texte HTML sous .75rem (12 px). Le texte des
@@ -161,11 +163,11 @@ button.tgl:hover{color:var(--fg); border-color:var(--accent)}
 .eyebrow{color:var(--faint); margin:0 0 var(--s2);}
 h1{
   font-family:var(--serif); font-weight:400; font-size:var(--t-h1); line-height:1.08;
-  letter-spacing:-.01em; margin:0 0 var(--s3); text-wrap:balance;
+  letter-spacing:-.01em; margin:0 0 var(--s3);
 }
 .lede{
   font-family:var(--serif); font-size:var(--t-lede); line-height:1.5;
-  color:var(--muted); margin:0 0 var(--s4); max-width:44ch;
+  color:var(--muted); margin:0 0 var(--s4);
 }
 h2{
   font-family:var(--serif); font-weight:400; font-size:var(--t-h2); line-height:1.15;
@@ -173,7 +175,7 @@ h2{
   margin:var(--s5) 0 var(--s3); padding-bottom:var(--s1);
   border-bottom:1px solid var(--line);
 }
-p{margin:0 0 var(--s3); max-width:68ch}
+p{margin:0 0 var(--s3)}
 .sec > p:last-child{margin-bottom:0}
 
 /* ── Les trois registres d'affirmation ─────────────────────────────────── */
@@ -277,13 +279,16 @@ td.name{font-family:var(--mono); font-size:var(--u-xs)}
 
 .fig{margin:var(--s4) 0}
 .fig-t{font-family:var(--serif); font-weight:600; font-size:var(--t-body); margin:0 0 .15rem}
-.fig-s{font-family:var(--serif); font-size:var(--t-sm); color:var(--muted); margin:0 0 var(--s2); max-width:60ch}
+.fig-s{font-family:var(--serif); font-size:var(--t-sm); color:var(--muted); margin:0 0 var(--s2)}
 .fig figcaption{
   font-family:var(--mono); font-size:var(--u-xs); color:var(--faint);
   margin-top:var(--s2); padding-top:var(--s1); border-top:1px solid var(--line);
 }
 
 .viz{display:block; width:100%; height:auto; overflow:visible}
+/* Graphique fixe (sans script) : son texte grandit avec lui, donc il est borné.
+   Un graphique tracé par script se redessine à la largeur réelle, sans borne. */
+.viz.fix{max-width:45rem}
 /* La grille situe, elle ne se lit pas : elle reste sous le trait de donnée. */
 .viz .grid{stroke:var(--line); stroke-width:1; fill:none}
 .viz .axis{stroke:var(--line-strong); stroke-width:1; fill:none}

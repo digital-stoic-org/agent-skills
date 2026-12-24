@@ -145,7 +145,7 @@ pre.yaml{font-size:.74rem;max-height:420px}
 .sk.full .svg text{font-size:10px}
 /*GRAMMAR-CSS:END*/
 /*VERDICT:BEGIN verdict layer over the DS base: tokens, type roles, buttons, details and dialog come from the base; body carries mode-outil. Rules, not cards: a block is a left rule whose colour is its state.*/
-main{max-width:64rem;margin:0 auto;padding:0 var(--s4) var(--s6)}
+main{margin:0;padding:0 var(--s4) var(--s6)}
 .mute{color:var(--muted)}
 .grid{display:grid;gap:var(--s3) var(--s4)}
 .g2{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}
@@ -157,7 +157,7 @@ pre{font-size:var(--u-sm);line-height:1.5;background:var(--sunk);border:1px soli
 pre code{color:inherit}
 /* top bar: sticky, one rule under it; theme = button.tgl, export = button.ghost, send = filled button */
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line-strong)}
-.top .in{max-width:64rem;margin:0 auto;padding:var(--s1) var(--s4);display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.top .in{margin:0;padding:var(--s1) var(--s4);display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .top strong,.tag{font-family:var(--label-font);font-variant-caps:var(--label-caps);text-transform:var(--label-tt);letter-spacing:var(--label-ls);font-size:var(--label-size);font-weight:var(--label-w);font-size-adjust:var(--label-adjust)}
 .top strong{flex:1;color:var(--fg)}
 /* hero: phase and project as labels, a compact title, counts, sources folded */
@@ -166,7 +166,7 @@ pre code{color:inherit}
 .hero p{margin:0 0 var(--s2)}
 .tag{color:var(--faint);margin-right:var(--s1)}
 .tag.acc{color:var(--fg)}
-.lead{font-size:var(--t-lede);color:var(--muted);max-width:44ch}
+.lead{font-size:var(--t-lede);color:var(--muted)}
 /* blocks: a left rule, its colour set by the runtime state class s-* */
 .card{position:relative;padding:var(--s1) 0 var(--s1) var(--s3);border-left:3px solid var(--line);margin:0 0 var(--s4)}
 .grid > .card{margin:0}

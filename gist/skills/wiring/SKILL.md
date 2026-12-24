@@ -1,0 +1,54 @@
+---
+name: wiring
+description: 'Draw how the elements of a project are connected - which script calls, reads or writes what, which event or command triggers it, which screen leads to which, and what is linked to nothing. One self-contained HTML page with filters, built by a script; the LLM only chooses what to look at and how to name it. Use when: map of a project, wiring, dependencies between files, who uses this file, source or generated, user journeys, orphan files, cartographie, voir les liens.'
+argument-hint: '<folder> | revise <folder>'
+user-invocable: true
+---
+
+# wiring
+
+`W` = this skill's directory. `F` = the folder given (default: the current project).
+
+Division of labour: the script finds every link and its proof (`file:line`). You choose folders, groups and names, in one settings file. Never add a link by hand that the script could find: report the gap.
+
+## Which case
+
+| state | do |
+|---|---|
+| no `F/.claude/wiring.json` | Create |
+| it exists | Refresh |
+| `revise` typed | Revise |
+
+## Create (once per project)
+
+1. `python3 W/wiring.py scan F` (several folders of one repository allowed). It prints the inventory. This is your main input: do not explore the project beside it.
+2. Read `W/settings.md`. If a choice stays unclear, open at most 6 files of the inventory, 60 lines each. Never open a file whose name suggests a secret, and obey the project rules on folders not to read (put them in `never_read`).
+3. Write `F/.claude/wiring.json`. Put technical folders you leave out on purpose in `left_out`.
+4. Run Refresh, then Check, then show the user, short: the names of the groups, what is excluded or left out, and what you hesitated on. They correct; you edit the settings and run again.
+
+## Refresh (no choice to make)
+
+`python3 W/wiring.py F` (the user can run the same line in a terminal, without any LLM). Report the page path, the counts, and every WARNING in plain words:
+- `unread`: a technology without reader. Say which links are missing. Do not hide it, do not write a reader unasked.
+- `new`: technical folders the settings do not mention. Offer Revise.
+- `zone`, `settings`: a settings line to fix. Fix it, run again.
+
+## Check (after Create or Revise)
+
+The script can be wrong without saying so. Before you present the map:
+1. Open the proof of 5 links in `links.tsv`, one of each kind when there are several kinds. A false link is an engine bug: report it with the line.
+2. Take 3 links you saw in the code while choosing (an entry point, an import, a written file) and look for them in `links.tsv`. A missing one is a gap to report.
+3. For each item listed as "to check" that you intend to mention, search its name in the project first (`git grep`).
+4. Say "the script found no link", never "unused" or "dead".
+
+## Revise (from time to time)
+
+Look only at what changed: the `new` and `settings` warnings, zones that no longer fit. Edit the settings, do not rewrite them: names the user corrected stay.
+
+## Limits
+
+- The code is read, not run: a path built at run time is missed. A link known to exist and impossible to prove goes in `links`, with its reason; it is drawn dotted.
+- Seen by no reader: paths handed to a function or a library, files opened from a path in a variable, network calls outside shell and Python.
+- Readers: shell, Python, JavaScript, TypeScript, Claude Code hooks, skills and commands, Dockerfile, PHP router, static HTML, WeWeb export.
+- Write only `F/.claude/wiring.json` and `F/build/wiring/`. Never commit.
+- The interface of the page is in French.

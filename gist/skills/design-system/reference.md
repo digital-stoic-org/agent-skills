@@ -1,6 +1,6 @@
 # Digital Stoic artifact design system — agent reference
 
-version: 0.6.1 | palette: tablette | updated: 2026-11-08
+version: 0.7.0 | palette: tablette | updated: 2026-12-24
 
 Load when building a Claude artifact or any HTML page. Overrides the artifact-design skill defaults; user's explicit words still win. Paths below are relative to this skill's directory.
 
@@ -106,7 +106,7 @@ Font follows the element's role, not the page mode (decided 2026-11-07, DS 0.3).
 - Figures: the embedded Garamond and Hanken both draw lining, tabular digits by default; `tabular-nums` is a no-op kept for fallbacks.
 - Small caps: `ebgaramond-400` is the full EB Garamond variable font from google/fonts (OFL, `fonts/OFL-ebgaramond.txt`), subset to the same 236 code points with `smcp` and `c2sc` kept, so editorial small caps are drawn, not synthesized (60 KB woff2, was 44 KB). Re-subsetting must keep `smcp c2sc tnum pnum`.
 
-Body measure ≤ 68ch. Lede ≤ 44ch.
+Full width (since v0.7): no maximum width on the page (`.wrap`) nor on any text (`p`, `.lede`, `.fig-s`, headings), no `text-wrap:balance`. Text fills its container and wraps at the edge of the screen, never before. Never add `max-width` in `ch`, `rem` or `px` to a text or page container, in the base or in a page. A cap stays allowed on what is not running text: dialog, popover, tooltip, image, static SVG.
 
 ## Structural signature
 
@@ -120,7 +120,7 @@ Body measure ≤ 68ch. Lede ≤ 44ch.
 
 `.wrap .bar .mark .who .tgl` · `.doc .rail .marg` · `.eyebrow .lede .sec` · `.regs .reg .reg-fact .reg-cons .reg-conv .glyph .tag .src .when` · `.dicho .up .not` · `.kpis .n .l` · `.states .chip .chip-ok .chip-warn .chip-crit` · `.tw table th td .hex .name .sw` · `.strip`
 
-Data viz & controls: `.se-1…6` · `.fig .fig-t .fig-s figcaption` · `.viz .mk .ln .dot .area .stk .grid .axis .val` · `.lgd` · `.hm .q1…q5` · `.spark` · `.ctl .hint .err .gauge` · `button.ghost` · `.dash .grid2`
+Data viz & controls: `.se-1…6` · `.fig .fig-t .fig-s figcaption` · `.viz .fix .mk .ln .dot .area .stk .grid .axis .val` · `.lgd` · `.hm .q1…q5` · `.spark` · `.ctl .hint .err .gauge` · `button.ghost` · `.dash .grid2`
 
 Chart marks use `.mk`, not `.bar` — `.bar` is the header bar and its unscoped rule would hit a `<rect>` inside the SVG.
 
@@ -193,7 +193,7 @@ Rendering rules:
 - Legend present for ≥ 2 series, absent for one (the title names it). At ≤ 4 series add direct labels. Never a number on every point.
 - Every chart has a table view, or the figure carries visible labels — three light-versant slots sit near the 3:1 contrast line.
 - Script-drawn charts are drawn at the real width of their container: `viewBox` width = `plot.clientWidth`, so one unit is one pixel and `.viz text` (`--u-xs`, 12 px) stays 12 px on every screen. Redraw when the width changes (ResizeObserver; a hidden pane has width 0, wait for it). Copy `fit(svg, draw, o)` from `demo/03-charts.html`.
-- A static SVG (no script) cannot redraw: author its `viewBox` at the intended render width (480 to 720 units for a reading column) and accept that its text scales with it — on a 375 px phone a 480-unit box shows 12 px text at about 9 px. Prefer a script-drawn chart when the page targets phones.
+- A static SVG (no script) carries `class="viz fix"`, which caps it at 45rem: on a full-width page its text would grow with it. It cannot redraw: author its `viewBox` at the intended render width (480 to 720 units for a reading column) and accept that its text scales with it — on a 375 px phone a 480-unit box shows 12 px text at about 9 px. Prefer a script-drawn chart when the page targets phones.
 - Grid and axes recede. `font-variant-numeric:tabular-nums` wherever digits align.
 - Render it and look at it. The validator checks colour, not layout — collisions and overflow are found by opening the page.
 
@@ -229,6 +229,7 @@ No fork is open. The system is what `templates/gallery.html` renders. v0.1 "Guè
 - **Identity.** v0.2 "Tablette" (moodboard variant V4): parchment grounds, terracotta = human voice, blueprint blue = machine. Decided 2026-11-03.
 - **Dark versant.** "Ardoise" (v0.5): cool slate grounds `#161A1F`/`#1E232A`, cream-grey ink, accent and voice lifted for the cooler ground; series unchanged. Chosen 2026-11-07 over warm brown, near-black and blueprint-paper variants (moodboard in the gist workshop, `wip/PALETTE-SOMBRE.md`).
 - **Type.** By role, decided 2026-11-07 (DS 0.3), replacing "one family" and "3B": EB Garamond reads, Hanken operates and compares, JetBrains Mono holds what is copied verbatim. `body.mode-outil` only switches editorial labels to Hanken.
+- **Width.** Full width everywhere, no reading measure. Decided by Mat 2026-12-24 (v0.7), replacing the 64rem page and the 68ch / 44ch measures.
 - **x-height.** `font-size-adjust:.5` on the serif, none on Hanken and mono.
 - **Voice surface.** `.reg-conv` keeps its full `--voice-weak` background.
 - **Series palette.** Six slots, order frozen, values unchanged from v0.1, re-validated on the Tablette surfaces. Changing any hex means re-running the validator in both modes and accepting the new caps. Do not add a seventh slot.

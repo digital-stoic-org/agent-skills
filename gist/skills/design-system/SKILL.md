@@ -6,7 +6,7 @@ user-invocable: true
 
 # Digital Stoic design system — index
 
-version: 0.6.1 | palette: tablette | updated: 2026-11-08
+version: 0.7.0 | palette: tablette | updated: 2026-12-24
 
 Entry point. Read this first, then open ONLY the files the routing table sends you to. Paths are relative to this skill's directory.
 
@@ -44,7 +44,7 @@ Output goes to the calling project's `build/` folder — never `/tmp/`.
 3. Series palette: 6 slots, order frozen. Cap 6 (bar/line/area/stacked), cap 3 (scatter/bubble/small multiples). No 7th hue. Changing a hex means re-running `validate_palette.js` (dataviz skill) in both modes.
 4. No component kit (shadcn, Tailwind, Radix), no chart library. CSP blocks external assets, there is no bundler, and their default look is what the guardrails ban. Use native elements.
 5. Charts = hand-authored inline SVG, drawn at the container's real width and redrawn on resize (`fit()` in `demo/03-charts.html`), so chart text stays 12 px. Mermaid for flows/schemas only, never quantitative data. Chart marks use `.mk`, never `.bar`.
-6. Rules, not cards. Never centered by default. No gradients, shadows, glows. Emoji only as meaningful markers (state, section type, count, action), never decorative, the word kept beside them.
+6. Full width: no `max-width` on the page or on any text, no `text-wrap:balance`; text wraps at the edge of its container, never before (§Type roles of `reference.md`). Rules, not cards. Never centered by default. No gradients, shadows, glows. Emoji only as meaningful markers (state, section type, count, action), never decorative, the word kept beside them.
 7. Focus never removed — `:focus-visible` is global in the base, do not override per component.
 8. Type by role, set by the base, never per component: EB Garamond reads (headings, prose, editorial labels in small caps), `font-size-adjust:.5` on body; Hanken operates and compares (buttons, chips, table headers and cells, inputs, hints, errors, KPI figures, legends, chart text, dashboard rail); JetBrains Mono only for what gets copied verbatim (hex, ids, sources, code, document rail values). Tool pages: `<body class="mode-outil">` (marker `@body`) also switches editorial labels to Hanken. Editorial labels use `--label-*` tokens, never a hardcoded family. Sizes are tokens, never a raw rem or px: reading `--t-sm --t-body --t-lede --t-h2 --t-h1 --t-h1-sm`, interface `--u-xs` (12 px floor) `--u-sm --u-md`; spacing `--s0…--s6`.
 9. Real content, never lorem. Project-level brand constraints (the caller's CLAUDE.md) apply on top.
@@ -54,4 +54,4 @@ Output goes to the calling project's `build/` folder — never `/tmp/`.
 
 ## Settled — do not reopen
 
-Identity v0.2 Tablette (parchment, terracotta voice `#9A3B1A`/`#E28D65`, blueprint accent `#1F3F8F`/`#94B0F0`) · dark versant "Ardoise" (slate `#161A1F`/`#1E232A`), 2026-11-07 · type by role (Garamond reads, Hanken operates/compares, mono copied), 2026-11-07 · `font-size-adjust:.5` on the serif · `.reg-conv` keeps its full `--voice-weak` background · series palette · emoji as meaningful markers, 2026-11-08 · inline-SVG chart engine. Rationale in §Settled of `reference.md`.
+Identity v0.2 Tablette (parchment, terracotta voice `#9A3B1A`/`#E28D65`, blueprint accent `#1F3F8F`/`#94B0F0`) · dark versant "Ardoise" (slate `#161A1F`/`#1E232A`), 2026-11-07 · type by role (Garamond reads, Hanken operates/compares, mono copied), 2026-11-07 · `font-size-adjust:.5` on the serif · `.reg-conv` keeps its full `--voice-weak` background · full width, no reading measure, 2026-12-24 · series palette · emoji as meaningful markers, 2026-11-08 · inline-SVG chart engine. Rationale in §Settled of `reference.md`.
