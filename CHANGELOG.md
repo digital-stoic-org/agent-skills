@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 · gist 0.13.0 (marketplace 0.60.0)
+
+- **New skill:** `wiring` draws how the elements of a project are connected: which event or command triggers a script, what it calls, reads and writes, which screen leads to which, and what is linked to nothing. One self-contained page with filters (area, git state, kind of link, search, isolate one element or its whole chain), a light or dark theme, and the same links as text for an LLM.
+- **Script first:** a script finds each link and its proof (`file:line`). The LLM only writes the settings of a project, once: folders, groups, names. A refresh takes a few seconds and no token.
+- **Readers:** shell, Python, JavaScript, TypeScript, Claude Code hooks, skills and commands, Dockerfile, PHP router, static HTML, WeWeb export. A technology without reader is reported on the page.
+- **Design system 0.7.0, full width:** the page and its text no longer have a maximum width (they were capped at 64rem, 68 and 44 characters), and titles are no longer balanced over two lines. Text wraps at the edge of the screen only. `verdict` pages follow. A static chart takes the new class `.viz.fix`, which keeps it from growing with the page. A site that copied `artifact-base.css` changes only when it copies it again.
+
 ## 2026-12-17 · conductor-harness 0.2.1 (marketplace 0.59.1)
 
 - **Run report, French:** `labels.fr.json` now has its accents and French typography, and times follow the report language instead of the browser's.

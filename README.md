@@ -114,7 +114,7 @@ Multiplied by **context efficiency** (don't waste tokens re-explaining) and **co
 | Plugin | Description |
 |--------|-------------|
 | [dstoic](dstoic/) | Default plugin: devil-advocate agent, hooks, statusline. Revisited skills land here |
-| [gist](gist/) | Digital Stoic visual system for HTML artifacts, and `/verdict` review pages |
+| [gist](gist/) | Digital Stoic visual system for HTML artifacts, `/verdict` review pages, and `/wiring` pages that show how a project is connected |
 | [toolsmith](toolsmith/) | Tool creation: edit-tool, edit-claude, edit-plugin, search-skill, install-dependency |
 | [conductor-harness](conductor-harness/) | `/rehearse`: test a harness through interactive Claude Code in Docker, driven by a scripted simulated user |
 
