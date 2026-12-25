@@ -7,6 +7,8 @@ user-invocable: true
 
 # wiring
 
+The map draws the links between the project files read in the folders listed in the settings (`roots`), committed or not. The page is written in `F/build/wiring/`, or in `D/wiring/` for `work <dir>`: `work` names where the settings and the page go, not what is drawn. Say both to the user when you present the page.
+
 `W` = this skill's directory. `F` = the folder given (default: the current project). `D` = the work folder, when `work <dir>` is typed.
 
 Division of labour: the script finds every link and its proof (`file:line`). You choose folders, groups and names, in one settings file. Never add a link by hand that the script could find: report the gap.
@@ -54,8 +56,8 @@ Look only at what changed: the `new` and `settings` warnings, zones that no long
 
 ## Limits
 
-- The code is read, not run: a path built at run time is missed. A link known to exist and impossible to prove goes in `links`, with its reason; it is drawn dotted.
+- The code is read, not run. In PHP, a target built from constants or variables set once in the same file is drawn dashed, marked "deviné" (guessed); otherwise the file shows a count of unresolved links and no target is drawn. In the other languages a path built at run time is cut to its known folder or missed. A link known to exist and impossible to prove goes in `links`, with its reason; it is drawn dotted.
 - Seen by no reader: paths handed to a function or a library, files opened from a path in a variable, network calls outside shell and Python.
-- Readers: shell, Python, JavaScript, TypeScript, Claude Code hooks, skills and commands, Dockerfile, PHP router, static HTML, WeWeb export.
+- Readers: shell, Python, JavaScript, TypeScript, Claude Code hooks, skills and commands, Dockerfile, PHP (includes, function calls between files, file reads and writes; no class methods), PHP router, static HTML, WeWeb export.
 - Write only `F/.claude/wiring.json` and `F/build/wiring/`; for a work folder, only `D/wiring/`. Never commit.
 - The interface of the page is in French.

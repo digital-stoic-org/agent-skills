@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """wiring: settings + project files -> <out>/graph.json and <out>/links.tsv. No LLM, reads only; every link carries its proof (file:line).
 Usage: links.py <repo root> <settings.json> <out dir>      (normally started by wiring.py)
-One reader per technology: shell, Python, JavaScript and TypeScript, Claude Code hooks, skills and commands, Dockerfile, PHP router, static HTML pages, WeWeb export.
+One reader per technology: shell, Python, JavaScript and TypeScript, Claude Code hooks, skills and commands, Dockerfile, PHP files, PHP router, static HTML pages, WeWeb export.
 What no reader understands is listed in "warnings", never passed over in silence. Secret-named and owner-only files are never opened."""
 import ast, collections, glob, hashlib, json, os, re, shlex, subprocess, sys, time
 T0 = time.time(); TIMES = {}
@@ -80,7 +80,9 @@ def fnode(p):
 def edge(a, r, b, f, line, view, n=1, **k):
     if not a or not b or a == b: return
     key = (a, r, b, view)
-    if key in E: E[key]['n'] += n
+    if key in E:
+        E[key]['n'] += n
+        if not k.get('guessed'): E[key].pop('guessed', None)
     else: E[key] = dict(a=a, rel=r, b=b, proof=rel(f) + (':%d' % line if line else ''), view=view, n=n, **k)
 
 # ---------- shell ----------
@@ -627,15 +629,145 @@ for src, sids in code_group.items():
         for i, l in enumerate(rd(f).split('\n'), 1):
             if re.match(r'\s*(//|#|\*)', l): continue
             l = re.sub(r'\s//\s.*', '', l); dn = os.path.dirname(f)
-            for m in re.finditer(r"\b(?:require|include)(?:_once)?\b[^'\"]*['\"]([^'\"]+\.php)", l):
-                q = os.path.normpath(dn + '/' + m[1])
-                if os.path.exists(q): edge(cnode(f, g), 'appelle', cnode(q, g), f, i, 'code')
             for m in re.finditer(r"['\"]/?([\w/-]*[\w-]+\.(?:css|svg|json|js))['\"]", l):
                 q = [x for x in glob.glob(top + '/**/' + os.path.basename(m[1]), recursive=True) if rel(x) in FSET]
                 if len(q) == 1: edge(cnode(f, g), 'lit', cnode(q[0], g), f, i, 'code')
             for m in re.finditer(r"['\"]/?((?:[\w-]+/)+)['\"]", l):
                 for q in (dn + '/' + m[1], top + '/' + m[1]):
                     if os.path.isdir(q) and glob.glob(q + '*.*') and len(glob.glob(q + '*')) > 5: edge(cnode(f, g), 'lit', cnode(q, g), f, i, 'code'); break
+# ---------- PHP: includes, function calls, file reads and writes ----------
+PHPTOK = re.compile(r"""(?P<c>/\*.*?(?:\*/|\Z)|(?://|\#(?!\[))(?:(?!\?>)[^\n])*)|(?P<s>'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(?P<h><<<[ \t]*(["']?)(\w+)\4.*?\n[ \t]*\5\b)|(?P<end>\?>)""", re.S)
+def php_code(t):
+    """(code, bare), same length as t: comments and HTML blanked in both, the content of strings blanked in bare too."""
+    code, bare, i = [], [], 0
+    def add(a, b=None): code.append(a); bare.append(a if b is None else b)
+    while i < len(t):
+        o = re.compile(r'<\?(?:php\b|=)').search(t, i)
+        if not o: break
+        add(blank([t[i:o.end()]])); i = o.end()
+        while True:
+            m = PHPTOK.search(t, i)
+            if not m: add(t[i:]); i = len(t); break
+            add(t[i:m.start()]); i = m.end(); x = m[0]
+            if m['c']: add(blank([x]))
+            elif m['s']: add(x, x[0] + blank([x[1:-1]]) + x[0])
+            elif m['h']: add(x, blank([x]))
+            else: add(' ;'); break
+    add(blank([t[i:]]))
+    return ''.join(code), ''.join(bare)
+def expr(code, bare, i):
+    """The expression that starts at i: up to ; , or an unmatched closing bracket. -> [(code part, bare part)] split on the . operator."""
+    d, a, out = 0, i, []
+    for j in range(i, len(bare) + 1):
+        c = bare[j] if j < len(bare) else ';'
+        if c in '([{': d += 1
+        elif c in ')]}' and d: d -= 1
+        elif d == 0 and (c in ';,)]}.' or c == '?'):
+            out.append((code[a:j].strip(), a + len(code[a:j]) - len(code[a:j].lstrip()))); a = j + 1
+            if c != '.': break
+    return [(x, bare[k:k + len(x)]) for x, k in out]
+def value(parts, p, C, V):
+    """(value, guessed) of a concatenation, None when a part is known only while the code runs."""
+    out, guessed = '', False
+    for x, b in parts:
+        v = None
+        if len(x) > 1 and x[0] in '"\'' and x[-1] == x[0] and b[1:-1].strip() == '':
+            v = x[1:-1]
+            if x[0] == '"' and '$' in v:
+                names = re.findall(r'\{?\$(\w+)\}?', v)
+                if not all(n in V for n in names) or re.search(r'\$\w+(?:\[|->)', v): return None
+                v = re.sub(r'\{?\$(\w+)\}?', lambda m: V[m[1]], v); guessed = True
+        elif x == '__DIR__': v = os.path.dirname(p)
+        elif x == '__FILE__': v = p
+        elif x.startswith('dirname(') and x.endswith(')'):
+            a = value(expr(x, b, 8), p, C, V)
+            if a: v = os.path.dirname(a[0]); guessed |= a[1]; n = re.search(r',\s*(\d+)\s*\)$', x); v = os.path.normpath(v + '/..' * (int(n[1]) - 1)) if n else v
+        elif x.startswith('(') and x.endswith(')'):
+            a = value(expr(x, b, 1), p, C, V)
+            if a: v = a[0]; guessed |= a[1]
+        elif re.fullmatch(r'\$\w+', x) and x[1:] in V: v = V[x[1:]]; guessed = True
+        elif re.fullmatch(r'\w+', x) and x in C: v = C[x]; guessed = True
+        if v is None: return None
+        out += v
+    return out, guessed
+def php_pass():
+    src = {f: php_code(rd(ROOT + f)) for f in FILES if lang(f) == 'php'}
+    router = {}
+    for d, sids in code_group.items():
+        if SPACES[sids[0]]['type'] == 'php-router': router[os.path.dirname(d) if os.path.basename(d) == 'php' else d] = sids[0]
+    def nd(q, g): return cnode(q, g) if g else fnode(q)
+    def link(f, r, q, i, guessed=False):
+        g = next((g for top, g in router.items() if (ROOT + f).startswith(top + '/')), None); view = 'code' if g else 'pub'
+        a, b = nd(ROOT + f, g), nd(q, g)
+        if (a, r, b, view) not in E: edge(a, r, b, ROOT + f, lnum(src[f][0], i), view, **({'guessed': True} if guessed else {}))
+        elif not guessed: E[(a, r, b, view)].pop('guessed', None)
+    def unresolved(f, i):
+        g = next((g for top, g in router.items() if (ROOT + f).startswith(top + '/')), None); a = nd(ROOT + f, g)
+        if a: N[a].setdefault('unres', []).append(f'{f}:{lnum(src[f][0], i)}'); N[a]['unv'] = 'code' if g else 'pub'
+    defs, own, inc = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
+    for f, (code, bare) in src.items():                       # functions declared outside a class
+        inside = []
+        for m in re.finditer(r'(?<![\w$>:])(?:class|trait|interface|enum)\b[^;{()]*\{', bare):
+            d, j = 1, m.end()
+            while j < len(bare) and d: d += {'{': 1, '}': -1}.get(bare[j], 0); j += 1
+            inside.append((m.start(), j))
+        for m in re.finditer(r'\bfunction\s+&?\s*(\w+)\s*\(', bare):
+            if not any(a < m.start() < b for a, b in inside): defs[m[1].lower()].add(f); own[f].add(m[1].lower())
+    env = {}
+    for f, (code, bare) in src.items():                       # constants and variables a file sets once, then includes and file accesses
+        p = ROOT + f; C, V = {}, {}
+        sets = collections.defaultdict(list)
+        for m in re.finditer(r'\$(\w+)\s*(?:\[[^\]]*\]\s*)?([-+*/.?]*)=(?![=>])\s*', bare): sets[m[1]].append(None if m[2] or '[' in m[0] else m.end())
+        for m in re.finditer(r'\b(?:function|fn)\b[^(;{]*\(([^{;]*?)\)\s*(?:use\s*\(([^)]*)\))?|\bas\s+([^)]*)\)', bare):
+            for n in re.findall(r'\$(\w+)', ' '.join(filter(None, m.groups()))): sets[n].append(None)
+        consts = collections.defaultdict(list)
+        for m in re.finditer(r'\bconst\s+(\w+)\s*=\s*', bare): consts[m[1]].append(m.end())
+        for m in re.finditer(r'\bdefine\s*\(\s*(["\'])(\s*)\1\s*,\s*', bare): consts[code[m.start(2):m.end(2)]].append(m.end())
+        for _ in range(3):
+            for found, into in ((consts, C), (sets, V)):
+                for n, l in found.items():
+                    z = len(l) == 1 and l[0] is not None and value(expr(code, bare, l[0]), p, C, V)
+                    if z: into[n] = z[0]
+        env[f] = (C, V, sets)
+        def path(r, i, at, f=f, code=code, bare=bare, p=p, C=C, V=V):
+            z = value(expr(code, bare, at), p, C, V)
+            if not z: return unresolved(f, i)
+            v, guessed = z
+            if not v or '://' in v: return
+            q = os.path.normpath(v if v.startswith('/') else os.path.dirname(p) + '/' + v)
+            if not q.startswith(ROOT): return
+            if os.path.isfile(q) or r == 'écrit' and os.path.isdir(os.path.dirname(q)):
+                if r == 'appelle': inc[f].add(rel(q)); inc[rel(q)].add(f)
+                link(f, r, q, i, guessed)
+            elif guessed: unresolved(f, i)
+        for m in re.finditer(r'(?<![\w$>:])(?:require|include)(?:_once)?\b\s*', bare): path('appelle', m.start(), m.end())
+        for m in re.finditer(r'(?<![\w$>:])(?<!function )(file_get_contents|file_put_contents|readfile|parse_ini_file|fopen|file)\s*\(\s*', bare):
+            a = expr(code, bare, m.end()); mode = re.match(r'[^;]*?,\s*["\'][rbt]*[waxc]', code[m.end():m.end() + 200]) if m[1] == 'fopen' else None
+            path('écrit' if m[1] == 'file_put_contents' or mode else 'lit', m.start(), m.end())
+    def near(f):
+        seen, q = {f}, [f]
+        while q:
+            for x in inc[q.pop()]:
+                if x not in seen: seen.add(x); q.append(x)
+        return seen
+    def call(f, name, i, guessed=False):
+        """The file that declares name: among those linked to f by includes, else the only one. Several -> unresolved, never a choice."""
+        name = name.lower()
+        if name not in defs or name in own[f]: return True
+        c = defs[name] & near(f) or defs[name]
+        if len(c) > 1: return unresolved(f, i)
+        link(f, 'appelle', ROOT + next(iter(c)), i, guessed); return True
+    for f, (code, bare) in src.items():
+        C, V, sets = env[f]
+        for m in re.finditer(r'(?<![\w$>:\\])(?<!function )(?<!new )(\w+)\s*\(', bare): call(f, m[1], m.start())
+        closures = {m[1] for m in re.finditer(r'\$(\w+)\s*=\s*(?:static\s+)?(?:fn|function)\b', bare)}
+        for m in re.finditer(r'(?<![\w>:$])(?:\$(\w+)\s*\(|call_user_func(?:_array)?\s*\(\s*(?:\$(\w+)|(["\'])(\s*)\3))', bare):
+            if m[3]: call(f, code[m.start(4):m.end(4)], m.start()); continue
+            n = m[1] or m[2]
+            if n in closures: continue
+            if n in V and V[n].lower() in defs: call(f, V[n], m.start(), True)
+            elif not (n in V and re.fullmatch(r'\w+', V[n])): unresolved(f, m.start())     # a built-in function held in a variable is no link
+php_pass()
 TIMES['écrans et fichiers chargés'] = time.time() - t1; t1 = time.time()
 
 # a script that writes or reads many files of one folder outside the folders read: one box for that folder
@@ -650,7 +782,7 @@ for k, e in list(E.items()):
     a, b = e['a'], e['b']; fa, fb = far(a), far(b)
     if fa in fold or fb in fold:
         del E[k]; f, _, n = e['proof'].rpartition(':')
-        edge(fnode(ROOT + fa) if fa in fold else a, e['rel'], fnode(ROOT + fb) if fb in fold else b, f, int(n), 'pub', n=e['n'])
+        edge(fnode(ROOT + fa) if fa in fold else a, e['rel'], fnode(ROOT + fb) if fb in fold else b, f, int(n), 'pub', n=e['n'], **({'guessed': True} if e.get('guessed') else {}))
 
 # reading a folder = reading what other scripts put in it
 for (a, r, b, v), e in list(E.items()):
@@ -721,7 +853,7 @@ for n in N.values():
         d = n['label'].endswith('/'); n['label'] = '/'.join(n['path'].split('/')[-(n['label'].strip('/').count('/') + 2):]) + '/' * d
 for n in N.values(): n['test'] = bool(re.search(r'/tests?/|\.test\.', n['path']))
 for n in list(N):                                                                    # nodes without any link, screens and spaces apart
-    if N[n]['kind'] not in ('page', 'space') and not any(n in (e['a'], e['b']) for e in E.values()): del N[n]
+    if N[n]['kind'] not in ('page', 'space') and not N[n].get('unres') and not any(n in (e['a'], e['b']) for e in E.values()): del N[n]
 TIMES['états, copies et vue d’ensemble'] = time.time() - t1; TIMES['total'] = time.time() - T0
 # ---------- orphans: four kinds, each with its probable reason ----------
 linked = {n['path'] for n in N.values() if n['path']}; dirs = [r for r in linked if os.path.isdir(ROOT + r)]
@@ -812,5 +944,5 @@ json.dump(dict(title=S['title'], nodes=N, edges=list(E.values()), copies=copies,
 EN = {'appelle': 'calls', 'lit': 'reads', 'écrit': 'writes', 'déclenche': 'triggers', 'mène à': 'leads_to'}
 with open(OUTD + '/links.tsv', 'w') as o:
     o.write('from\trelation\tto\tcount\tproof\n')
-    for e in sorted((e for e in E.values() if e['view'] != 'top'), key=lambda e: (e['view'], e['a'], e['rel'], e['b'])): o.write('\t'.join([e['a'], EN[e['rel']], e['b'], str(e['n']), ('declared: ' + e['proof'].split(' : ', 1)[-1]) if e.get('declared') else e['proof']]) + '\n')
+    for e in sorted((e for e in E.values() if e['view'] != 'top'), key=lambda e: (e['view'], e['a'], e['rel'], e['b'])): o.write('\t'.join([e['a'], EN[e['rel']], e['b'], str(e['n']), ('declared: ' + e['proof'].split(' : ', 1)[-1]) if e.get('declared') else ('guessed: ' if e.get('guessed') else '') + e['proof']]) + '\n')
 print(json.dumps(dict(files=len(FILES), boxes=len(N), links=sum(e['view'] != 'top' for e in E.values()), screens=len(PAGE), to_check={k: sum(r['check'] for r in v) for k, v in O.items()}, seconds=round(time.time() - T0, 2)), ensure_ascii=False))

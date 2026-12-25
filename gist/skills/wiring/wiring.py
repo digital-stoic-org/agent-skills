@@ -4,6 +4,8 @@ Usage: wiring.py [<folder>] [--settings FILE] [--out DIR]  read the project and 
        wiring.py [<folder>] --work DIR                      same, for one piece of work: settings and page in DIR/wiring/, hidden from git
        wiring.py scan <folder> [<folder>...]               inventory, to write the settings (first time)
 Settings: <folder>/.claude/wiring.json (format: settings.md). Page: <folder>/build/wiring/index.html, with links.tsv beside it for an LLM.
+Drawn: the links between the project files read in the folders listed in the settings ("roots"), committed or not. Never only temporary files.
+"work" names where the settings and the page are written (DIR/wiring/), not what is drawn.
 With --work, an explicit --settings or --out wins. The last line of a successful run is the command that rebuilds the page.
 Exit: 0 page built (warnings are printed), 1 failure, 2 usage, missing or invalid settings. Needs python3, git and bun."""
 import json, os, shlex, shutil, subprocess, sys

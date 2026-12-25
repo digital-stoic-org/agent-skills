@@ -237,4 +237,44 @@ has "refresh line: short command" "refresh: wiring $(realpath "$T/p")" "$(tail -
 o="$(cd "$T/p/bin" && python3 "$W/wiring.py" 2>&1)"; is "no argument, no settings: exit code" 2 $?
 has "no argument, no settings: points to help" "--help" "$o"
 python3 "$W/wiring.py" --help >/dev/null 2>&1; is "help exit code" 0 $?
+# ---- PHP: calls and includes between files, links built while the code runs
+g() { mkdir -p "$(dirname "$T/q/$1")"; cat > "$T/q/$1"; }
+g lib/text.php <<'X'
+<?php
+function clean($s) { return trim($s); }
+function shout($s) { return strtoupper(clean($s)); }
+X
+g web/page.php <<'X'
+<?php
+require_once dirname(__DIR__) . '/lib/text.php';
+include __DIR__ . '/parts/head.php';
+// shout('in a comment')
+echo "shout(1) in a string";
+echo clean($_GET['q']);
+X
+g web/parts/head.php <<<'<p><?= shout("x") ?></p><script>clean(1)</script>'
+g web/parts/foot.php <<<'<hr>'
+g web/run.php <<'X'
+<?php
+const PARTS = '/parts/';
+require __DIR__ . PARTS . 'foot.php';
+require __DIR__ . '/parts/' . $_GET['p'] . '.php';
+$step = 'step_' . $_GET['s'];
+$step();
+X
+g .claude/wiring.json <<<'{"title":"Q","roots":["lib","web"],"spaces":[],"zones":[{"id":"web","label":"Web","paths":["web/","lib/"]}]}'
+git -C "$T/q" init -q
+python3 "$W/wiring.py" "$T/q" >/dev/null 2>&1; is "php: exit code" 0 $?
+got="$(tail -n +2 "$T/q/build/wiring/links.tsv" 2>/dev/null | cut -f1-3 | sed 's/\t/ /g' | LC_ALL=C sort)"
+want="$(LC_ALL=C sort <<'X'
+f:web/page.php calls f:lib/text.php
+f:web/page.php calls f:web/parts/head.php
+f:web/parts/head.php calls f:lib/text.php
+f:web/run.php calls f:web/parts/foot.php
+X
+)"
+is "php: calls and includes, nothing invented" "" "$(diff <(echo "$want") <(echo "$got"))"
+has "php: a derived link is marked guessed" "guessed: web/run.php:3" "$(cat "$T/q/build/wiring/links.tsv" 2>/dev/null)"
+is "php: unresolved links are counted on their file" "f:web/run.php=2" "$(python3 -c 'import json,sys; print(" ".join(k+"="+str(len(n["unres"])) for k,n in json.load(open(sys.argv[1]))["nodes"].items() if n.get("unres")))' "$T/q/build/wiring/graph.json" 2>&1)"
+
 echo "wiring tests: $ok passed, $ko failed"; [ "$ko" -eq 0 ]

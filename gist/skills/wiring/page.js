@@ -19,13 +19,15 @@ G.edges.forEach((e,i)=>e.i=i);const IDS={};Object.keys(N).forEach((k,i)=>{IDS[k]
 const VE={};for(const v in VIEWS)VE[v]=G.edges.filter(e=>e.view===v);
 const inView=v=>{const s=new Set();VE[v].forEach(e=>{s.add(e.a);s.add(e.b)});for(const k in N)if((v==='scr'&&N[k].kind==='page')||(v==='top'&&N[k].kind==='space'))s.add(k);return s};
 const VN={};for(const v in VIEWS)VN[v]=inView(v);
+for(const k in N)if(N[k].unres&&VIEWS[N[k].unv])VN[N[k].unv].add(k);
+const unres=n=>n.unres.length+(n.unres.length>1?' liens non résolus':' lien non résolu');
 const adj={};VE.pub.forEach(e=>[[e.a,e.b],[e.b,e.a]].forEach(([x,y])=>{if(N[y].kind==='script'&&N[y].group)(adj[x]??=new Set()).add(N[y].group)}));
 const groupsOf=(k,v)=>v==='pub'?(N[k].kind==='script'?[N[k].group]:[...(adj[k]||[N[k].group])]):v==='code'?[N[k].cg]:[N[k].group];
 const gitOk=(k,f)=>!f||(f==='no'?['mod','new'].includes(N[k].git):N[k].git===f);
 const hasT=v=>[...(VN[v]||[])].some(k=>N[k].test);
 function subset(){const showT=st.t||(st.f&&N[st.f].test)||(st.g&&[...VN[st.v]].filter(k=>groupsOf(k,st.v).includes(st.g)&&N[k].kind==='script').every(k=>N[k].test)),okT=k=>showT||!N[k].test;
  const all=VE[st.v].filter(e=>!st.off.includes(e.rel)&&okT(e.a)&&okT(e.b));let ns=new Set([...VN[st.v]].filter(okT)),es=all,ctx=new Set();
- if(!showT){const l=new Set(all.flatMap(e=>[e.a,e.b]));ns=new Set([...ns].filter(k=>l.has(k)||['page','space'].includes(N[k].kind)))}
+ if(!showT){const l=new Set(all.flatMap(e=>[e.a,e.b]));ns=new Set([...ns].filter(k=>l.has(k)||['page','space'].includes(N[k].kind)||N[k].unres))}
  if(st.f&&ns.has(st.f)){const keep=new Set([st.f]),ke=new Set();
   for(const d of [0,1]){let q=[st.f];const seen=new Set(q);while(q.length){const nx=[];for(const e of all){const p=flow(e);if(q.includes(p[d])){ke.add(e);const o=p[1-d];keep.add(o);if(!seen.has(o)){seen.add(o);nx.push(o)}}}q=st.chain?nx:[]}}
   return{ns:keep,es:[...ke],ctx}}
@@ -34,13 +36,13 @@ function subset(){const showT=st.t||(st.f&&N[st.f].test)||(st.g&&[...VN[st.v]].f
  return{ns,es,ctx}}
 const q=s=>'"'+s.replace(/"/g,'\\"')+'"';
 function dot({ns,es,ctx}){const v=st.v,tb=v==='scr'&&!(st.f&&!st.chain),o=['digraph{',`rankdir=${tb?'TB':'LR'};nodesep=${v==='pub'||v==='code'?.16:.25};ranksep=${tb?.4:.6};node[fontname="Helvetica",fontsize=12,margin="0.12,0.07",height=0.3];edge[fontname="Helvetica",fontsize=11,arrowsize=0.7];`];
- const nd=k=>{const n=N[k],mk=(n.copy?' ⧉':'')+(n.git==='mod'?' ✎':n.git==='new'?' ✚':'');return`${IDS[k]}[id="${IDS[k]}",class="k-${n.kind} g-${n.git}${ctx.has(k)?' ctx':''}",shape=${n.kind==='ext'||n.kind==='event'?'ellipse':'box'},label=${q(n.label+mk)}];`};
+ const nd=k=>{const n=N[k],mk=(n.copy?' ⧉':'')+(n.git==='mod'?' ✎':n.git==='new'?' ✚':'')+(n.unres?'\\n'+unres(n):'');return`${IDS[k]}[id="${IDS[k]}",class="k-${n.kind} g-${n.git}${ctx.has(k)?' ctx':''}",shape=${n.kind==='ext'||n.kind==='event'?'ellipse':'box'},label=${q(n.label+mk)}];`};
  const skip=new Set();
  if(v==='scr'){const gs=[...new Set([...ns].map(k=>N[k].group))];Object.keys(G.spaces).filter(s=>gs.includes(s)).forEach((s,i)=>o.push(`subgraph cluster_${i}{label=${q(G.spaces[s])};fontname="Helvetica";fontsize=14;margin=14;`+[...ns].filter(k=>N[k].group===s).map(nd).join('')+'}'));
   if(tb)for(const m of ns)if(N[m].kind==='menu'){const src=new Set(es.map(e=>e.a)),t=es.filter(e=>e.a===m&&N[e.b].group===N[m].group).map(e=>e.b).sort((a,b)=>src.has(a)-src.has(b));for(let c=0;c<t.length;c+=4){const col=t.slice(c,c+4);col.slice(1).forEach((x,i)=>{skip.add(m+'|'+x);o.push(`${IDS[col[i]]}->${IDS[x]}[style=invis,weight=5];`)})}}}
  else ns.forEach(k=>o.push(nd(k)));
- for(const e of es){const[a,b]=flow(e),x=[];if(e.step)x.push(`label=" ${e.step} "`);if(tb&&(e.back||skip.has(a+'|'+b)||(N[a].kind==='menu'&&N[a].group!==N[b].group)))x.push('constraint=false');
-  o.push(`${IDS[a]}->${IDS[b]}[id="e${e.i}",class="${REL[e.rel]}${e.back?' back':''}${e.declared?' decl':''}"${x.length?','+x.join(','):''}];`)}
+ for(const e of es){const[a,b]=flow(e),x=[];if(e.step||e.guessed)x.push(`label=" ${[e.step,e.guessed?'deviné':''].filter(Boolean).join(' ')} "`);if(tb&&(e.back||skip.has(a+'|'+b)||(N[a].kind==='menu'&&N[a].group!==N[b].group)))x.push('constraint=false');
+  o.push(`${IDS[a]}->${IDS[b]}[id="e${e.i}",class="${REL[e.rel]}${e.back?' back':''}${e.declared?' decl':''}${e.guessed?' guess':''}"${x.length?','+x.join(','):''}];`)}
  return o.join('\n')+'}'}
 function orphans(){const box=$('#orph'),only=$('#chk').checked,gl={ok:'commité',mod:'modifié',new:'jamais ajouté',out:'hors git'},c=G.count;
  const p=el('p',`Fichiers lus : ${c.read}. Avec leur case : ${c.box}. Rangés dans la case d'un dossier : ${c.folder}. Sans aucun lien : ${c.loose}. En plus, écartés par les réglages : ${c.excluded}${c.outside?` ; hors des dossiers lus : ${c.outside}`:''}.`);box.replaceChildren(p);
@@ -74,8 +76,9 @@ function pick(k){unsel();sel=k;const n=N[k],es=VE[st.v].filter(e=>(e.a===k||e.b=
  if(n.kind==='space'&&st.v==='top'&&G.hasScreens)btn('Voir ses écrans',()=>go({v:'scr',g:n.group,f:null}));
  btn('Isoler',()=>go({f:k,chain:false,g:'',git:''}));btn('Isoler la chaîne',()=>go({f:k,chain:true,g:'',git:''}));out.push(act);
  for(const v in VIEWS)if(v!==st.v&&v!=='top'&&VN[v].has(k))btn('Voir dans « '+VIEWS[v][0]+' »',()=>go({v,f:k,chain:false,g:'',git:'',off:[]}));
+ if(n.unres){out.push(el('h3',unres(n)),el('p',"La cible n'est connue qu'à l'exécution : aucun lien n'est dessiné."));n.unres.forEach(p=>out.push(file(p)))}
  if(n.copy){out.push(el('h3','⧉ Copies identiques'));n.copy.forEach(p=>out.push(file(p)))}
- for(const[T,a,b]of[[IN,'b','a'],[OUT,'a','b']])for(const r in T){const l=es.filter(e=>e.rel===r&&e[a]===k);if(!l.length)continue;out.push(el('h3',T[r]));const u=el('ul');for(const e of l){const li=el('li',lab(N[e[b]])+(e.n>1?` (${e.n} fois)`:''));li.append(file(e.proof));u.append(li)}out.push(u)}
+ for(const[T,a,b]of[[IN,'b','a'],[OUT,'a','b']])for(const r in T){const l=es.filter(e=>e.rel===r&&e[a]===k);if(!l.length)continue;out.push(el('h3',T[r]));const u=el('ul');for(const e of l){const li=el('li',lab(N[e[b]])+(e.n>1?` (${e.n} fois)`:'')+(e.guessed?' (deviné)':''));li.append(file(e.proof));u.append(li)}out.push(u)}
  const x=el('button','Fermer','ghost');x.type='button';x.onclick=unsel;out.push(x);$('#side').replaceChildren(...out);$('#side').hidden=false}
 function go(p){const v0=st.v;st={...st,...p};if(st.v!==v0){if(!('g'in p))st.g='';if(!('f'in p))st.f=null;st.off=p.off||[]}ui();draw()}
 function ui(){document.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===st.v));const o=st.v==='orp';$('#chk').parentElement.hidden=!o;$('#fit').parentElement.hidden=o;$('#tst').parentElement.hidden=o||!hasT(st.v);$('#tst').checked=st.t;

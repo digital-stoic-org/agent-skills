@@ -20,6 +20,11 @@ for e in E:
     if e['view'] != 'top': to.setdefault(e['b'], []).append(e['a']); to.setdefault(e['a'], []).append(e['b']) if e['rel'] == 'écrit' else None
 only = [i for i, l in to.items() if i.startswith('f:') and not T_(i) and all(T_(x) for x in l) and not any(e['a'] == i for e in E) and re.search(r'\.\w+$', N[i]['path']) and not i.endswith('.json')]
 if only: F.append('Fichiers que seuls les tests lisent ou lancent, d’après le script : ' + ', '.join(L(i) for i in only) + '.')
+ur = [(L(i), len(n['unres'])) for i, n in N.items() if n.get('unres')]
+if ur: F.append(f"Liens non résolus (cible connue seulement à l'exécution, rien n'est dessiné) : " + ', '.join(f'{a} ({n})' for a, n in ur) + '.')
+if any(e.get('guessed') for e in E): F.append("Un trait en tirets marqué « deviné » est déduit d'une constante ou d'une variable du même fichier : à vérifier avant de s'y fier.")
+S = json.load(open(SET, encoding='utf-8'))
+drawn = 'Cette carte dessine les liens entre tous les fichiers lus dans : ' + ', '.join('tout le dépôt' if r in ('.', './') else r for r in S['roots']) + '. La page est écrite dans ' + os.path.relpath(O, ROOT) + ' ; ce dossier est la destination, pas ce qui est dessiné.'
 dec = [e for e in E if e.get('declared')]
 if dec: F.append(f"{len(dec)} lien est déclaré dans les réglages, car le code seul ne le prouve pas : " + ', '.join(f"{L(e['a'])} {e['rel']} {L(e['b'])}" for e in dec) + '.')
 chk = {k: sum(r['check'] for r in v) for k, v in G['orphans'].items()}
@@ -36,7 +41,7 @@ src = f'''<!-- @title: {escape(G['title'])} --><!-- @body: mode-outil -->
 /* @base */
 {open(D + '/page.css').read()}</style>
 <script>try{{const t=localStorage.getItem('wiring-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}}catch{{}}</script>
-<div class="page mode-outil"><div class="head"><h1>{escape(G['title'])}</h1><button class="tgl" id="tgl" type="button"></button></div><p id="intro"></p>
+<div class="page mode-outil"><div class="head"><h1>{escape(G['title'])}</h1><button class="tgl" id="tgl" type="button"></button></div><p>{escape(drawn)}</p><p id="intro"></p>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div class="tools"><label>Chercher <input type="search" id="s" placeholder="un écran, un script, un fichier" autocomplete="off"></label><label><span id="gl">Espace</span> <select id="g"></select></label><label>Git <select id="git"></select></label><span class="tools" id="rels" style="margin:0"></span><label><input type="checkbox" id="fit"> tout dans la largeur</label><label><input type="checkbox" id="tst"> avec les tests</label><label><input type="checkbox" id="chk" checked> seulement « à vérifier »</label></div>
 <div class="found" id="found"></div><div class="state" id="state" aria-live="polite"></div>
