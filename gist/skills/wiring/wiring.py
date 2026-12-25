@@ -5,6 +5,8 @@ Usage: wiring.py [<folder>] [--settings FILE] [--out DIR]  read the project and 
        wiring.py scan <folder> [<folder>...]               inventory, to write the settings (first time)
 Settings: <folder>/.claude/wiring.json (format: settings.md). Page: <folder>/build/wiring/index.html, with links.tsv beside it for an LLM.
 Drawn: the links between the project files read in the folders listed in the settings ("roots"), committed or not. Never only temporary files.
+In Markdown, wikilinks and relative links are links; a path cited between backticks is a weaker "mention". A target that matches no file or several is counted, never guessed.
+Folders that git ignores are read only when the settings name them ("include_ignored"); environments, caches and dependencies stay out, "never_read" still applies.
 "work" names where the settings and the page are written (DIR/wiring/), not what is drawn.
 With --work, an explicit --settings or --out wins. The last line of a successful run is the command that rebuilds the page.
 Exit: 0 page built (warnings are printed), 1 failure, 2 usage, missing or invalid settings. Needs python3, git and bun."""
@@ -16,7 +18,7 @@ def root(p):
     r = subprocess.run(['git', '-C', p, 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
     if r.returncode: stop(f'{p} is not in a git repository')
     return os.path.realpath(r.stdout.strip())
-KEYS = {'title': str, 'project': list, 'roots': list, 'exclude': list, 'never_read': list, 'left_out': list, 'env_files': list, 'outside': list, 'spaces': list, 'zones': list, 'links': list, 'menu_threshold': (int, float)}
+KEYS = {'title': str, 'project': list, 'roots': list, 'exclude': list, 'never_read': list, 'include_ignored': list, 'left_out': list, 'env_files': list, 'outside': list, 'spaces': list, 'zones': list, 'links': list, 'menu_threshold': (int, float)}
 def check(s, R):
     """Problems of the settings that would make the map wrong or crash the reader."""
     bad = [f'unknown key "{k}"' for k in s if k not in KEYS] + [f'"{k}" has the wrong type' for k, t in KEYS.items() if k in s and not isinstance(s[k], t)]
@@ -24,6 +26,7 @@ def check(s, R):
     if bad: return bad
     ab = lambda p: p if p.startswith('/') else os.path.join(R, p)
     bad += [f'root not found: {p}' for p in s['roots'] if not os.path.isdir(ab(p))]
+    bad += [f'include_ignored: folder not found: {p}' for p in s.get('include_ignored', []) if not os.path.isdir(ab(p))]
     for z in s['zones']:
         if not {'id', 'label', 'paths'} <= z.keys(): bad.append(f'zone without id, label or paths: {z}')
     for x in s['spaces']:

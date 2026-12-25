@@ -7,11 +7,12 @@ scr:["Écrans et parcours","Chaque case est un écran. Une flèche veut dire qu'
 pub:[Object.values(G.nodes).some(n=>n.kind==="skill")?"Scripts et commandes":"Scripts et publication","De gauche à droite : ce que les scripts lisent, les scripts, puis ce qu'ils écrivent ou mettent en ligne. Un numéro donne l'ordre de lancement ; un trait en pointillé fin est déclaré dans les réglages, pas prouvé par le code."],
 code:["Fichiers chargés","Quels fichiers les pages et le code de chaque espace chargent. Le signe ⧉ marque un fichier qui existe en plusieurs copies identiques."]};
 const ORP={files:['Fichiers sans aucun lien',"Le script n'a trouvé aucun lien vers ces fichiers, ni depuis eux."],screens:['Écrans où rien ne mène',"Aucun lien ni bouton trouvé vers ces écrans."],scripts:["Scripts que personne n'appelle","Aucun autre script, événement ou commande ne les lance. C'est souvent normal : ils se lancent à la main."],outputs:['Fichiers générés que personne ne lit',"Un script les écrit, aucun ne les relit. C'est souvent le résultat final."]};
-const REL={'déclenche':'r-trig','mène à':'r-nav','appelle':'r-call','lit':'r-read','écrit':'r-write'},RL={'déclenche':'déclenche','mène à':'mène à','appelle':'appelle','lit':'est lu par','écrit':'écrit'};
+const REL={'déclenche':'r-trig','mène à':'r-nav','appelle':'r-call','lit':'r-read','écrit':'r-write','renvoie à':'r-link','mentionne':'r-ment'},RL={'déclenche':'déclenche','mène à':'mène à','appelle':'appelle','lit':'est lu par','écrit':'écrit','renvoie à':'renvoie à','mentionne':'mentionne'};
 const KIND={src:"source : c'est ici qu'on modifie",gen:"généré : un script l'écrit, ne pas modifier à la main",script:'script ou code',ext:'service en ligne',page:'écran',menu:'groupe de pages',space:G.hasScreens?'espace du site':'chantier',event:'événement de Claude Code',skill:'commande tapée ou lancée dans Claude Code'};
 const GIT={ok:'commité',mod:'modifié, pas encore commité',new:'jamais ajouté à git',out:'hors git (généré, ignoré ou hors du dépôt)'};
 const GF={'':'Tous',ok:'Commité',no:'Pas commité',out:'Hors git'};
 for(const v of['scr','code'])if(!G.edges.some(e=>e.view===v))delete VIEWS[v];
+if(VIEWS.pub&&G.edges.some(e=>e.rel==='renvoie à'||e.rel==='mentionne'))VIEWS.pub=['Scripts et documents',VIEWS.pub[1]+" « renvoie à » est un lien écrit dans un document ; en pointillé, « mentionne » est un chemin cité entre accents graves."];
 const lab=n=>n.label.replace(/\\n/g,' ');
 let st={v:'top',g:'',git:'',off:[],f:null,chain:false,t:false},sel=null,viz=null,idx={},ms=0;
 const flow=e=>e.rel==='lit'?[e.b,e.a]:[e.a,e.b];                      // a read is drawn along the data flow
@@ -67,7 +68,7 @@ function bar(s){const b=$('#state'),n=s.ns.size-s.ctx.size;b.replaceChildren();
  if(st.f||st.g||st.git||st.off.length){const x=el('button','Tout réafficher','ghost');x.type='button';x.onclick=()=>go({f:null,g:'',git:'',off:[]});b.append(x)}}
 function unsel(){sel=null;$('#side').hidden=true;document.querySelectorAll('#cv .on,#cv .me').forEach(x=>x.classList.remove('on','me'));$('#cv svg')?.classList.remove('sel')}
 const file=p=>{const m=p.match(/^([^\/\s:][^:]*\/[^:]+?)(?::\d+)?$/);if(!m)return el('span',p,'pf');const a=el('a',p,'pf');a.href=BASE+m[1].split('/').map(encodeURIComponent).join('/');a.target='_blank';return a};
-const IN={'déclenche':'Déclenché par','mène à':'On y arrive depuis','appelle':'Appelé par','lit':'Lu par','écrit':'Écrit par'},OUT={'déclenche':'Déclenche','mène à':'Mène à','appelle':'Appelle','lit':'Lit','écrit':'Écrit'};
+const IN={'renvoie à':'Cité en lien par','mentionne':'Mentionné par','déclenche':'Déclenché par','mène à':'On y arrive depuis','appelle':'Appelé par','lit':'Lu par','écrit':'Écrit par'},OUT={'renvoie à':'Renvoie à','mentionne':'Mentionne','déclenche':'Déclenche','mène à':'Mène à','appelle':'Appelle','lit':'Lit','écrit':'Écrit'};
 function pick(k){unsel();sel=k;const n=N[k],es=VE[st.v].filter(e=>(e.a===k||e.b===k)&&(st.t||n.test||!N[e.a].test&&!N[e.b].test)),svg=$('#cv svg');svg.classList.add('sel');document.getElementById(IDS[k])?.classList.add('me','on');
  es.forEach(e=>{document.getElementById('e'+e.i)?.classList.add('on');[e.a,e.b].forEach(x=>document.getElementById(IDS[x])?.classList.add('on'))});
  const out=[el('h2',lab(n)),el('p',KIND[n.kind]+(G.spaces[n.group]&&n.kind!=='space'?' · '+G.spaces[n.group]:G.zones[n.group]?' · '+G.zones[n.group]:''))],act=el('div',null,'act'),btn=(t,f)=>{const b=el('button',t);b.type='button';b.onclick=f;act.append(b)};
@@ -76,7 +77,7 @@ function pick(k){unsel();sel=k;const n=N[k],es=VE[st.v].filter(e=>(e.a===k||e.b=
  if(n.kind==='space'&&st.v==='top'&&G.hasScreens)btn('Voir ses écrans',()=>go({v:'scr',g:n.group,f:null}));
  btn('Isoler',()=>go({f:k,chain:false,g:'',git:''}));btn('Isoler la chaîne',()=>go({f:k,chain:true,g:'',git:''}));out.push(act);
  for(const v in VIEWS)if(v!==st.v&&v!=='top'&&VN[v].has(k))btn('Voir dans « '+VIEWS[v][0]+' »',()=>go({v,f:k,chain:false,g:'',git:'',off:[]}));
- if(n.unres){out.push(el('h3',unres(n)),el('p',"La cible n'est connue qu'à l'exécution : aucun lien n'est dessiné."));n.unres.forEach(p=>out.push(file(p)))}
+ if(n.unres){out.push(el('h3',unres(n)),el('p',"Cible introuvable, ambiguë ou connue seulement à l'exécution : aucun lien n'est dessiné."));n.unres.forEach(p=>out.push(file(p)))}
  if(n.copy){out.push(el('h3','⧉ Copies identiques'));n.copy.forEach(p=>out.push(file(p)))}
  for(const[T,a,b]of[[IN,'b','a'],[OUT,'a','b']])for(const r in T){const l=es.filter(e=>e.rel===r&&e[a]===k);if(!l.length)continue;out.push(el('h3',T[r]));const u=el('ul');for(const e of l){const li=el('li',lab(N[e[b]])+(e.n>1?` (${e.n} fois)`:'')+(e.guessed?' (deviné)':''));li.append(file(e.proof));u.append(li)}out.push(u)}
  const x=el('button','Fermer','ghost');x.type='button';x.onclick=unsel;out.push(x);$('#side').replaceChildren(...out);$('#side').hidden=false}

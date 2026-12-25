@@ -277,4 +277,60 @@ is "php: calls and includes, nothing invented" "" "$(diff <(echo "$want") <(echo
 has "php: a derived link is marked guessed" "guessed: web/run.php:3" "$(cat "$T/q/build/wiring/links.tsv" 2>/dev/null)"
 is "php: unresolved links are counted on their file" "f:web/run.php=2" "$(python3 -c 'import json,sys; print(" ".join(k+"="+str(len(n["unres"])) for k,n in json.load(open(sys.argv[1]))["nodes"].items() if n.get("unres")))' "$T/q/build/wiring/graph.json" 2>&1)"
 
+# ---- Markdown: wikilinks, relative links, paths cited between backticks
+m() { mkdir -p "$(dirname "$T/m/$1")"; cat > "$T/m/$1"; }
+m notes/a.md <<'X'
+See [[b]], [[b|again]], [[sub/c#part]], [[dup]] and [[nope]].
+A [relative link](sub/c.md#part), [the web](https://example.org/x.md), [here](#top).
+Run `tools/run.py`, not `missing.py`.
+```
+[[inside-a-fence]]
+```
+Write `[[inside-code]]`.
+X
+m notes/b.md <<<'b'
+m notes/sub/c.md <<<'c'
+m notes/dup.md <<<'d'
+m other/dup.md <<<'d'
+m tools/run.py <<<'print(1)'
+m .claude/wiring.json <<<'{"title":"M","roots":["notes","other","tools"],"spaces":[],"zones":[{"id":"n","label":"Notes","paths":["notes/"]}]}'
+git -C "$T/m" init -q
+python3 "$W/wiring.py" "$T/m" >/dev/null 2>&1
+got="$(tail -n +2 "$T/m/build/wiring/links.tsv" 2>/dev/null | cut -f1-3 | sed 's/\t/ /g' | LC_ALL=C sort)"
+want="$(LC_ALL=C sort <<'X'
+f:notes/a.md links f:notes/b.md
+f:notes/a.md links f:notes/sub/c.md
+f:notes/a.md mentions f:tools/run.py
+X
+)"
+unres() { python3 -c 'import json,sys; print(" ".join(k+"="+str(len(n["unres"])) for k,n in json.load(open(sys.argv[1]))["nodes"].items() if n.get("unres")))' "$1" 2>&1; }
+is "markdown: links, mentions and unresolved" "$want
+f:notes/a.md=2" "$got
+$(unres "$T/m/build/wiring/graph.json")"
+
+# ---- a folder that git ignores, included on demand
+i() { mkdir -p "$(dirname "$T/i/$1")"; cat > "$T/i/$1"; }
+i .gitignore <<<$'out/\nbuild/'
+i src/doc.md <<<'x'
+i out/make.py <<<'open(__file__.replace("x", "y"))'
+i build/make.py <<'X'
+from pathlib import Path
+Path(__file__).parent.parent.joinpath
+open(Path(__file__).parent.parent / "src/doc.md")
+X
+i build/.venv/lib/dep.py <<<'1'
+i build/env/pyvenv.cfg <<<'1'
+i build/env/dep.py <<<'1'
+i build/node_modules/dep.js <<<'1'
+i build/__pycache__/dep.pyc <<<'1'
+i build/private.md <<<'CANARY-4'
+S='{"title":"I","roots":["src"],"never_read":["build/private.md"],"spaces":[],"zones":[{"id":"s","label":"S","paths":["src/","build/"]}]'
+mkdir -p "$T/i/.claude"; echo "$S}" > "$T/i/.claude/wiring.json"; git -C "$T/i" init -q
+read_() { python3 "$W/wiring.py" "$T/i" 2>&1 | grep -o 'files read: [0-9]*'; tail -n +2 "$T/i/build/wiring/links.tsv" | cut -f1-3 | sed 's/\t/ /g'; }
+before="$(read_)"; echo "$S,\"include_ignored\":[\"build\"]}" > "$T/i/.claude/wiring.json"
+is "ignored folder: read only when the settings name it" "files read: 1
+files read: 2
+f:build/make.py reads f:src/doc.md" "$before
+$(read_)"
+
 echo "wiring tests: $ok passed, $ko failed"; [ "$ko" -eq 0 ]

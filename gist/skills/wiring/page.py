@@ -21,7 +21,7 @@ for e in E:
 only = [i for i, l in to.items() if i.startswith('f:') and not T_(i) and all(T_(x) for x in l) and not any(e['a'] == i for e in E) and re.search(r'\.\w+$', N[i]['path']) and not i.endswith('.json')]
 if only: F.append('Fichiers que seuls les tests lisent ou lancent, d’après le script : ' + ', '.join(L(i) for i in only) + '.')
 ur = [(L(i), len(n['unres'])) for i, n in N.items() if n.get('unres')]
-if ur: F.append(f"Liens non résolus (cible connue seulement à l'exécution, rien n'est dessiné) : " + ', '.join(f'{a} ({n})' for a, n in ur) + '.')
+if ur: F.append(f"Liens non résolus (cible introuvable, ambiguë ou connue seulement à l'exécution ; rien n'est dessiné) : " + ', '.join(f'{a} ({n})' for a, n in ur) + '.')
 if any(e.get('guessed') for e in E): F.append("Un trait en tirets marqué « deviné » est déduit d'une constante ou d'une variable du même fichier : à vérifier avant de s'y fier.")
 S = json.load(open(SET, encoding='utf-8'))
 drawn = 'Cette carte dessine les liens entre tous les fichiers lus dans : ' + ', '.join('tout le dépôt' if r in ('.', './') else r for r in S['roots']) + '. La page est écrite dans ' + os.path.relpath(O, ROOT) + ' ; ce dossier est la destination, pas ce qui est dessiné.'

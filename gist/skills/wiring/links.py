@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """wiring: settings + project files -> <out>/graph.json and <out>/links.tsv. No LLM, reads only; every link carries its proof (file:line).
 Usage: links.py <repo root> <settings.json> <out dir>      (normally started by wiring.py)
-One reader per technology: shell, Python, JavaScript and TypeScript, Claude Code hooks, skills and commands, Dockerfile, PHP files, PHP router, static HTML pages, WeWeb export.
+One reader per technology: shell, Python, JavaScript and TypeScript, Claude Code hooks, skills and commands, Dockerfile, PHP files, PHP router, static HTML pages, Markdown links, WeWeb export.
 What no reader understands is listed in "warnings", never passed over in silence. Secret-named and owner-only files are never opened."""
-import ast, collections, glob, hashlib, json, os, re, shlex, subprocess, sys, time
+import ast, collections, glob, hashlib, json, os, re, shlex, subprocess, sys, time, urllib.parse
 T0 = time.time(); TIMES = {}
 ROOT = os.path.realpath(sys.argv[1]) + '/'; S = json.load(open(sys.argv[2])); OUTD = sys.argv[3]
 SECRET = re.compile(r'(^|/)\.env|secret|credential|passwd|auth-tokens|(^|/)private(/|$)|\.(key|pem|p12|pfx|crt)$|npmrc|pypirc', re.I)
@@ -27,7 +27,20 @@ ROOTS = [r.rstrip('/') for r in S['roots']]
 tracked = set(filter(None, git('ls-files', '-z', *ROOTS).split('\0')))
 untracked = set(filter(None, git('ls-files', '-o', '--exclude-standard', '-z', *ROOTS).split('\0')))
 modified = set(filter(None, git('diff', '--name-only', '-z', 'HEAD', '--', *ROOTS).split('\0')))
-FILES = sorted(f for f in tracked | untracked if os.path.isfile(ROOT + f) and not excluded(f) and not any(x.match(f) for x in NEVER) and '/node_modules/' not in f)
+# folders that git ignores, read only when the settings name them; environments, caches and dependencies stay out
+DEPS = re.compile(r'(^|/)(node_modules|bower_components|vendor|site-packages|\.?venv|\.tox|__pycache__|\.cache|\.\w+_cache|\.git)/|\.pyc$')
+INCL = [r.rstrip('/') for r in S.get('include_ignored', [])]
+VENV = {}
+def in_venv(f):
+    d = os.path.dirname(f)
+    if d not in VENV: VENV[d] = bool(d) and (os.path.isfile(ROOT + d + '/pyvenv.cfg') or in_venv(d))
+    return VENV[d]
+def own_output(f):
+    """A page built by this tool, here or elsewhere: never read back."""
+    d = os.path.dirname(ROOT + f)
+    return os.path.realpath(d) == os.path.realpath(OUTD) or os.path.isfile(d + '/links.tsv') and os.path.isfile(d + '/graph.json')
+ignored = {f for f in (git('ls-files', '-o', '-i', '--exclude-standard', '-z', *INCL).split('\0') if INCL else []) if f and not DEPS.search(f) and not in_venv(f) and not own_output(f)}
+FILES = sorted(f for f in tracked | untracked | ignored if os.path.isfile(ROOT + f) and not excluded(f) and not any(x.match(f) for x in NEVER) and '/node_modules/' not in f)
 FSET = set(FILES)
 TIMES['liste des fichiers et état git'] = time.time() - T0
 LANG = {}
@@ -768,13 +781,54 @@ def php_pass():
             if n in V and V[n].lower() in defs: call(f, V[n], m.start(), True)
             elif not (n in V and re.fullmatch(r'\w+', V[n])): unresolved(f, m.start())     # a built-in function held in a variable is no link
 php_pass()
+# ---------- Markdown: wikilinks, relative links, cited paths ----------
+def md_pass():
+    by = collections.defaultdict(list)
+    for f in FILES: by[os.path.basename(f)].append(f)
+    def matches(t):
+        """Files that a name or the end of a path designates; the exact path from the repository root wins."""
+        for n in (t, t + '.md'):
+            if '/' in n and n in FSET: return [n]
+        return [f for n in (t, t + '.md') for f in by.get(os.path.basename(n), []) if f == n or f.endswith('/' + n)]
+    for f in FILES:
+        if not f.endswith('.md') or os.path.getsize(ROOT + f) > 600000: continue
+        t = re.sub(r'(?ms)^[ \t]*(```|~~~).*?(?:^[ \t]*\1[^\n]*$|\Z)|<!--.*?-->', blank, rd(ROOT + f)); here = os.path.dirname(ROOT + f); me = None
+        def link(r, g, i):
+            nonlocal me
+            if g == f: return
+            me = me or fnode(ROOT + f); b = fnode(ROOT + g)
+            if r == 'mentionne' and any((me, x, b, 'pub') in E for x in ('renvoie à', 'appelle', 'lit')): return
+            edge(me, r, b, ROOT + f, lnum(t, i), 'pub')
+        def unresolved(i):
+            a = fnode(ROOT + f)
+            if a: N[a].setdefault('unres', []).append(f'{f}:{lnum(t, i)}'); N[a]['unv'] = 'pub'
+        spans = list(re.finditer(r'(`+)([^`\n]+?)\1', t)); plain = re.sub(r'(`+)([^`\n]+?)\1', blank, t)
+        for m in re.finditer(r'\[\[([^\[\]\n]+)\]\]', plain):
+            x = re.split(r'\\?\||#', m[1])[0].strip()
+            if not x: continue
+            c = matches(x)
+            if len(c) == 1: link('renvoie à', c[0], m.start())
+            else: unresolved(m.start())
+        for m in re.finditer(r'(?<!\[)\[(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]\(\s*(<[^>\n]+>|[^)\s]+)(?:\s+"[^"\n]*")?\s*\)', plain):
+            x = urllib.parse.unquote(re.split(r'[#?]', m[1].strip('<>'))[0])
+            if not x or re.match(r'[a-zA-Z][\w+.-]*:', x): continue
+            q = os.path.normpath(ROOT + x.lstrip('/') if x.startswith('/') else here + '/' + x)
+            if rel(q) in FSET: link('renvoie à', rel(q), m.start())
+            elif not os.path.exists(q): unresolved(m.start())
+        for m in spans:
+            x = re.sub(r':\d+(?:-\d+)?$', '', m[2].strip())
+            if not re.fullmatch(r'[\w./-]*\w\.\w{1,5}', x): continue
+            q = rel(os.path.normpath(here + '/' + x))
+            c = [q] if q in FSET else [g for g in by.get(os.path.basename(x), []) if g == x or g.endswith('/' + x)]
+            if len(c) == 1: link('mentionne', c[0], m.start())
+md_pass()
 TIMES['écrans et fichiers chargés'] = time.time() - t1; t1 = time.time()
 
 # a script that writes or reads many files of one folder outside the folders read: one box for that folder
 PROJ = [p.rstrip('/') + '/' for p in S.get('project', [])]
 def far(n):
     r = N[n]['path']; b = next((p for p in PROJ if r.startswith(p)), None)
-    if not b or not n.startswith('f:') or any((r + '/').startswith(x + '/') for x in ROOTS) or r.count('/') < b.count('/') + 2: return None
+    if not b or not n.startswith('f:') or any((r + '/').startswith(x + '/') for x in ROOTS + INCL) or r.count('/') < b.count('/') + 2: return None
     return b + '/'.join(r[len(b):].split('/')[:2])
 many = collections.Counter((e['a'], far(e['b'])) for e in E.values() if e['view'] == 'pub'); fold = {d for (a, d), c in many.items() if d and c > 3}
 for k, e in list(E.items()):
@@ -873,7 +927,7 @@ if want:
             for b in set(big.findall(rd(ROOT + f))):
                 for t2 in want[b]:
                     if t2 != f and len(cited[t2]) < 12: cited[t2].append(f)
-def gitof(r): return 'mod' if r in modified else 'new' if r in untracked else 'ok'
+def gitof(r): return 'mod' if r in modified else 'new' if r in untracked else 'out' if r in ignored else 'ok'
 LOG = re.compile(r'(^|/)(DELTAS|CHANGELOG|HISTORY|JOURNAL|RESULTS)[\w.-]*$|journal', re.I)
 def row(r, why, check, **k):
     c = cited.get(r, [])
@@ -907,7 +961,7 @@ for n in N.values():
         fin = n['label'].endswith(('.html', '.docx', '.pdf', '.png', '/'))
         O['outputs'].append(dict(p=n['path'], id=n['id'], why='résultat final probable' if fin else 'généré, mais aucun script ne le relit', check=not fin, git=n['git'], cited=[]))
 for l in O.values(): l.sort(key=lambda r: (not r['check'], r.get('p') or r['id']))
-allin = {f for f in tracked | untracked if os.path.isfile(ROOT + f)}
+allin = {f for f in tracked | untracked | ignored if os.path.isfile(ROOT + f)}
 proj = [p for p in S.get('project', []) if p]
 inproj = set(filter(None, git('ls-files', '-z', *proj).split('\0'))) if proj else set()
 count = dict(read=len(FILES), box=len([f for f in FILES if f in linked]), folder=len(infolder), loose=len(loose), excluded=len(allin - FSET), outside=len([f for f in inproj if f not in allin]))
@@ -941,7 +995,7 @@ for z in S['zones']:
 
 groups = {'scr': [[s['id'], s['label']] for s in S['spaces']], 'pub': [[z['id'], z['label']] for z in S['zones']], 'code': [[v[0], ' / '.join(SPACES[x]['label'] for x in v)] for v in code_group.values() if SPACES[v[0]]['type'] != 'weweb'], 'top': []}
 json.dump(dict(title=S['title'], nodes=N, edges=list(E.values()), copies=copies, groups=groups, spaces={k: v['label'] for k, v in SPACES.items()}, zones={z['id']: z['label'] for z in S['zones']}, orphans=O, count=count, warnings=W, zones_first=any(i.startswith('z:') for i in N), types=sorted({s['type'] for s in SPACES.values()}), times=TIMES, files=len(FILES)), open(OUTD + '/graph.json', 'w'), ensure_ascii=False, indent=1)
-EN = {'appelle': 'calls', 'lit': 'reads', 'écrit': 'writes', 'déclenche': 'triggers', 'mène à': 'leads_to'}
+EN = {'appelle': 'calls', 'lit': 'reads', 'écrit': 'writes', 'déclenche': 'triggers', 'mène à': 'leads_to', 'renvoie à': 'links', 'mentionne': 'mentions'}
 with open(OUTD + '/links.tsv', 'w') as o:
     o.write('from\trelation\tto\tcount\tproof\n')
     for e in sorted((e for e in E.values() if e['view'] != 'top'), key=lambda e: (e['view'], e['a'], e['rel'], e['b'])): o.write('\t'.join([e['a'], EN[e['rel']], e['b'], str(e['n']), ('declared: ' + e['proof'].split(' : ', 1)[-1]) if e.get('declared') else ('guessed: ' if e.get('guessed') else '') + e['proof']]) + '\n')

@@ -8,6 +8,7 @@ project: [folder]                    # the whole project, to count what is left 
 roots: [folder]                      # required: folders the engine reads
 exclude: [glob]                      # noise inside the roots: archives, mood boards, vendored code, rollback copies
 never_read: [glob]                   # must not even be opened (rule of the project or of its owner)
+include_ignored: [folder]            # folders that git ignores but that hold hand-written sources; default: none
 left_out: [folder]                   # technical folders left out on purpose; any other one outside the roots is reported as new
 env_files: [file]                    # shell files that define path variables used by other scripts, in load order; never a secret file
 outside: [folder]                    # absolute folders outside the repository that scripts read or write (generated site, builds)
@@ -22,6 +23,8 @@ menu_threshold: 0.6                  # a link present on this share of the pages
 
 - `spaces.type`: `html` = folder of static pages · `php-router` = folder of the `index.php` that routes, with `journey: name` when one router serves several (constant `JOURNEY`, or its name in `journey_const`) · `weweb` = exported site holding `data/*.json` (`src` may be under `outside`).
 - `roots`: name the technical folders one by one, or the folder of the project itself when it is small. Files at the top of the project are read only if the project folder is a root.
+- Git-ignored files are not read, unless their folder is named in `include_ignored`. Inside such a folder `never_read` and `exclude` still apply, and virtual environments, caches and dependency folders stay out. An empty zone over an ignored folder is the usual sign that it is needed.
+- Markdown: wikilinks (`[[name]]`) and relative links are read. A target that matches no file of the roots, or several, is counted as unresolved on its file. A path between backticks that designates one file is a weaker link, a mention.
 - `exclude` = noise inside a root, never shown. `left_out` = a technical folder outside the roots, known and left aside.
 - Tests get a zone of their own: the page hides them until asked. Configuration files follow the work area they configure.
 - A site of 2 or 3 pages still makes a space when a visitor walks through it.

@@ -31,7 +31,7 @@
 .key b{display:inline-block;width:1.4rem;height:.8rem;vertical-align:middle;margin-right:var(--s0);border:1.5px solid var(--fg);background:var(--surface)}
 .key b.g{border:1.5px dashed var(--muted);background:var(--sunk)}.key b.s{border-color:var(--accent);background:var(--accent-weak)}.key b.w{border:2.5px solid var(--warn)}
 .tools label.r-call{color:var(--cat-1)}.tools label.r-write{color:var(--cat-2)}.tools label.r-read{color:var(--cat-3)}.tools label.r-nav{color:var(--cat-4)}
-.r-trig{color:var(--cat-5)}.tools label.r-trig{color:var(--cat-5)}
+.r-link{color:var(--fg)}.r-ment{color:var(--muted)}.cv .edge.r-ment path{stroke-dasharray:2 3}.tools label.r-link{color:var(--fg)}.tools label.r-ment{color:var(--muted)}.r-trig{color:var(--cat-5)}.tools label.r-trig{color:var(--cat-5)}
 .cv .k-event ellipse{fill:var(--warn-weak);stroke:var(--warn)}.cv .k-skill polygon{fill:var(--ok-weak);stroke:var(--ok);stroke-width:1.8}
 .orph details{border-top:1px solid var(--line);padding:var(--s1) 0}.orph td{vertical-align:top}.orph td button{text-transform:none;letter-spacing:0;margin-bottom:var(--s0)}
 .orph .pf{display:block;font-family:var(--mono);font-size:var(--u-xs);overflow-wrap:anywhere;color:var(--muted)}
