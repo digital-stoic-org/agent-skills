@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-24 · gist 0.14.0 (marketplace 0.61.0)
+
+- **A map for one piece of work:** `wiring` takes a work folder as target (`/gist:wiring work <dir>`, or `--work <dir>` in a terminal). The settings and the page then live in `<dir>/wiring/`, which the script hides from git by itself, because such a map is a snapshot of the folders one task touches and not a file of the project.
+- **Short refresh:** the folder defaults to the current directory, and every run ends with the exact command that rebuilds the page from anywhere. A symbolic link named `wiring` in a folder of the `PATH` gives the short form `wiring <folder>` or `wiring --work <dir>`; the script now works through such a link.
+
 ## 2026-12-24 · gist 0.13.0 (marketplace 0.60.0)
 
 - **New skill:** `wiring` draws how the elements of a project are connected: which event or command triggers a script, what it calls, reads and writes, which screen leads to which, and what is linked to nothing. One self-contained page with filters (area, git state, kind of link, search, isolate one element or its whole chain), a light or dark theme, and the same links as text for an LLM.
