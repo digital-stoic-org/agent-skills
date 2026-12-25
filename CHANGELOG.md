@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-25 · gist 0.16.0 (marketplace 0.63.0)
+
+- **Markdown links:** `wiring` draws wikilinks and relative links between documents, and a weaker "mention" for a path cited between backticks. A target that matches no file or several is counted as unresolved, never guessed.
+- **Ignored folders on demand:** the new setting `include_ignored` reads folders that git ignores, because hand-written sources sometimes live there. Environments, caches and dependency folders stay out, and `never_read` still applies.
+
 ## 2026-12-25 · gist 0.15.0 (marketplace 0.62.0)
 
 - **PHP files are read:** `wiring` draws the includes and the calls of a function declared in another file, in any project and not only behind a PHP router, plus the files PHP reads and writes.
