@@ -5,7 +5,7 @@
     "name": "dstoic"
   },
   "metadata": {
-    "version": "0.61.0"
+    "version": "0.62.0"
   },
   "plugins": [
     {
@@ -34,7 +34,7 @@
       "name": "gist",
       "source": "./gist",
       "description": "Visual output an agent's reader grasps at a glance. Ships the Digital Stoic design system v0.7 \"Tablette\" (design-system): tokens, type, class vocabulary, inline-SVG chart parameters, and an assembler that injects the base CSS and base64 fonts so they never pass through context. Six demo screens (document, landing, dashboard, charts, decision, mini-app) kept in sync by a checker. Also ships verdict (ex review-html): self-contained review pages assembled from the design system, with cards typed by the action the reader takes and a JSON of deviations pasted back, plus its 108-entry visual grammar catalog and generator. Also ships wiring: one page that shows how the elements of a project are connected (what triggers, calls, reads, writes or leads to what, and what is linked to nothing), read from the code by a script; the LLM only chooses the folders and the names.",
-      "version": "0.14.0",
+      "version": "0.15.0",
       "author": {
         "name": "dstoic"
       },
