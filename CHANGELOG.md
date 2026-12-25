@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 · gist 0.15.0 (marketplace 0.62.0)
+
+- **PHP files are read:** `wiring` draws the includes and the calls of a function declared in another file, in any project and not only behind a PHP router, plus the files PHP reads and writes.
+- **Links built while the code runs:** when a PHP target can be derived from a constant or a variable set once in the same file, the link is drawn dashed and marked as guessed. Otherwise the file shows its number of unresolved links and no target is drawn.
+- **Plain words:** the page and the help say what is drawn and where the page is written, because `work` names the destination of the page and not the files it draws.
+
 ## 2026-12-24 · gist 0.14.0 (marketplace 0.61.0)
 
 - **A map for one piece of work:** `wiring` takes a work folder as target (`/gist:wiring work <dir>`, or `--work <dir>` in a terminal). The settings and the page then live in `<dir>/wiring/`, which the script hides from git by itself, because such a map is a snapshot of the folders one task touches and not a file of the project.
