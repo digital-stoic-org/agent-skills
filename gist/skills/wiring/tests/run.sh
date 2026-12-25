@@ -212,4 +212,29 @@ rc() { python3 "$W/wiring.py" "$@" >/dev/null 2>&1; echo $?; }
 is "no settings" 2 "$(rc "$T/p/bin")"; is "no folder" 2 "$(rc "$T/none")"; is "unknown option" 2 "$(rc "$T/p" --x)"
 echo '{"title":"x","roots":["nope"],"zones":[],"spaces":[]}' > "$T/bad.json"; has "wrong root is named" "root not found: nope" "$(python3 "$W/wiring.py" "$T/p" --settings "$T/bad.json" 2>&1)"
 echo '{"title":' > "$T/bad.json"; is "broken JSON" 2 "$(rc "$T/p" --settings "$T/bad.json")"
+# ---- a work folder as target, the refresh line, the command through a symbolic link
+cfg="$(cat "$T/p/.claude/wiring.json")"; mkdir -p "$T/p/work-a/wiring" "$T/other" "$T/link"; printf '%s\n' "$cfg" > "$T/p/work-a/wiring/wiring.json"
+o="$(cd "$T/p" && python3 "$W/wiring.py" --work work-a 2>&1)"; is "work: exit code" 0 $?
+is "work: page under the work folder" yes "$([ -f "$T/p/work-a/wiring/index.html" ] && [ -f "$T/p/work-a/wiring/links.tsv" ] && echo yes)"
+is "work: self-ignore file" "*" "$(cat "$T/p/work-a/wiring/.gitignore" 2>&1)"
+is "work: git sees nothing of it" "" "$("${G[@]}" status --porcelain -uall | grep work-a)"
+hasnt "work: no NOTE" "not ignored by git" "$o"
+has "work: skill call when settings are missing" "/gist:wiring work none" "$(cd "$T/p" && python3 "$W/wiring.py" --work none 2>&1)"
+echo '# kept' > "$T/p/work-a/wiring/.gitignore"; o2="$(python3 "$W/wiring.py" "$T/p" --work "$T/p/work-a" 2>&1)"
+is "work: an existing ignore file is kept" "# kept" "$(cat "$T/p/work-a/wiring/.gitignore")"; echo '*' > "$T/p/work-a/wiring/.gitignore"
+
+printf '#!/bin/sh\n' > "$T/other/wiring"; chmod +x "$T/other/wiring"
+o="$(cd "$T/p" && PATH="$T/other:$PATH" python3 "$W/wiring.py" --work work-a 2>&1)"; last="$(tail -n 1 <<<"$o")"
+has "refresh line: script path when no command" "refresh: python3 $(realpath "$W")/wiring.py " "$last"
+tsv="$(cat "$T/p/work-a/wiring/links.tsv" 2>/dev/null)"; rm -f "$T/p/work-a/wiring/index.html" "$T/p/work-a/wiring/links.tsv"
+case "$last" in "refresh: "*) (cd "$T" && bash -c "${last#refresh: }" >/dev/null 2>&1);; esac
+is "refresh line: rebuilds the same page from elsewhere" yes "$([ -f "$T/p/work-a/wiring/index.html" ] && [ -n "$tsv" ] && [ "$tsv" = "$(cat "$T/p/work-a/wiring/links.tsv")" ] && echo yes)"
+
+ln -s "$(realpath "$W")/wiring.py" "$T/link/wiring"
+o="$(cd "$T/p" && PATH="$T/link:$PATH" wiring 2>&1)"; is "symbolic link, no argument: exit code" 0 $?
+has "symbolic link, no argument: page" "page: $(realpath "$T/p")/build/wiring/index.html" "$o"
+has "refresh line: short command" "refresh: wiring $(realpath "$T/p")" "$(tail -n 1 <<<"$o")"
+o="$(cd "$T/p/bin" && python3 "$W/wiring.py" 2>&1)"; is "no argument, no settings: exit code" 2 $?
+has "no argument, no settings: points to help" "--help" "$o"
+python3 "$W/wiring.py" --help >/dev/null 2>&1; is "help exit code" 0 $?
 echo "wiring tests: $ok passed, $ko failed"; [ "$ko" -eq 0 ]

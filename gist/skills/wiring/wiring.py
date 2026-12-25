@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """wiring: draw how the elements of a project are connected. One page, no LLM.
-Usage: wiring.py <folder> [--settings FILE] [--out DIR]    read the project and (re)build its page
+Usage: wiring.py [<folder>] [--settings FILE] [--out DIR]  read the project and (re)build its page; folder default: the current directory
+       wiring.py [<folder>] --work DIR                      same, for one piece of work: settings and page in DIR/wiring/, hidden from git
        wiring.py scan <folder> [<folder>...]               inventory, to write the settings (first time)
 Settings: <folder>/.claude/wiring.json (format: settings.md). Page: <folder>/build/wiring/index.html, with links.tsv beside it for an LLM.
+With --work, an explicit --settings or --out wins. The last line of a successful run is the command that rebuilds the page.
 Exit: 0 page built (warnings are printed), 1 failure, 2 usage, missing or invalid settings. Needs python3, git and bun."""
-import json, os, shutil, subprocess, sys
-D = os.path.dirname(os.path.abspath(__file__))
+import json, os, shlex, shutil, subprocess, sys
+D = os.path.dirname(os.path.realpath(__file__))
 def stop(msg, code=2): print('wiring: ' + msg, file=sys.stderr); sys.exit(code)
 def root(p):
     if not os.path.isdir(p): stop(f'no such folder: {p}')
@@ -30,8 +32,8 @@ def check(s, R):
         if not {'from', 'rel', 'to', 'why'} <= l.keys() or l.get('rel') not in ('appelle', 'lit', 'écrit', 'déclenche'): bad.append(f'link needs from, rel (appelle|lit|écrit|déclenche), to, why: {l}')
     return bad
 def main(a):
-    if not a or a[0] in ('-h', '--help'): print(__doc__); return 0 if a else 2
-    if a[0] == 'scan':
+    if a and a[0] in ('-h', '--help'): print(__doc__); return 0
+    if a and a[0] == 'scan':
         if len(a) < 2: stop('scan needs a folder')
         R = root(a[1]); rel = [os.path.relpath(os.path.realpath(p), R) for p in a[1:]]
         if any(p.startswith('..') for p in rel): stop('all folders must be in the same repository')
@@ -39,15 +41,21 @@ def main(a):
         return subprocess.run([sys.executable, D + '/scan.py', R, *rel]).returncode
     opt = {}; pos = []; it = iter(a)
     for x in it:
-        if x in ('--settings', '--out'):
+        if x in ('--settings', '--out', '--work'):
             opt[x] = next(it, None)
             if not opt[x]: stop(f'{x} needs a value')
         elif x.startswith('-'): stop(f'unknown option {x}')
         else: pos.append(x)
-    if len(pos) != 1: stop('give one folder')
-    f = os.path.realpath(pos[0]); R = root(f)
-    sf = os.path.realpath(opt.get('--settings') or f + '/.claude/wiring.json'); out = os.path.realpath(opt.get('--out') or f + '/build/wiring')
-    if not os.path.isfile(sf): stop(f'no settings yet: {sf}\n  In Claude Code, run: /gist:wiring {pos[0]}')
+    if len(pos) > 1: stop('give one folder')
+    f = os.path.realpath(pos[0] if pos else '.'); R = root(f)
+    work = opt.get('--work'); wd = work and os.path.realpath(work) + '/wiring'
+    sf = os.path.realpath(opt.get('--settings') or (wd + '/wiring.json' if work else f + '/.claude/wiring.json')); out = os.path.realpath(opt.get('--out') or wd or f + '/build/wiring')
+    if not os.path.isfile(sf):
+        call = ' '.join(['work', work, *pos] if work else pos or ['.'])
+        stop(f'no settings yet: {sf}\n  In Claude Code, run: /gist:wiring {call}' + ('' if a else '\n  Other uses: wiring.py --help'))
+    if work and (os.path.isdir(wd) or out == wd):    # a work folder is never committed
+        os.makedirs(wd, exist_ok=True)
+        if not os.path.exists(wd + '/.gitignore'): open(wd + '/.gitignore', 'w', encoding='utf-8').write('*\n')
     try: s = json.load(open(sf, encoding='utf-8'))
     except ValueError as e: stop(f'{sf} is not valid JSON: {e}')
     if not isinstance(s, dict): stop(f'{sf}: an object is expected')
@@ -69,6 +77,12 @@ def main(a):
     print(f"without link, to check: {c['files']} files, {c['screens']} screens, {c['scripts']} scripts, {c['outputs']} outputs")
     W = json.load(open(out + '/graph.json', encoding='utf-8'))['warnings']
     for w in W: print(f"WARNING {w['kind']}: {w['text']} -> {', '.join(w['files'])}")
-    if out.startswith(R + '/') and subprocess.run(['git', '-C', R, 'check-ignore', '-q', out]).returncode: print(f'NOTE: {os.path.relpath(out, R)} is not ignored by git; the page is regenerable (1.6 MB).')
+    if out.startswith(R + '/') and subprocess.run(['git', '-C', R, 'check-ignore', '-q', out + '/index.html']).returncode: print(f'NOTE: {os.path.relpath(out, R)} is not ignored by git; the page is regenerable (1.6 MB).')
+    me = os.path.realpath(__file__); cmd = shutil.which('wiring')
+    cmd = ['wiring'] if cmd and os.path.isabs(cmd) and os.path.realpath(cmd) == me else ['python3', me]
+    cmd.append(f)
+    for k, v in (('--work', work and os.path.dirname(wd)), ('--settings', opt.get('--settings') and sf), ('--out', opt.get('--out') and out)):
+        if v: cmd += [k, v]
+    print('refresh: ' + shlex.join(cmd))
     return 0
 if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

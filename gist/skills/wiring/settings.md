@@ -1,6 +1,6 @@
 # wiring.json: the choices a script cannot make
 
-One file per project: `<folder>/.claude/wiring.json`, committed with the project. Paths are relative to the root of the git repository, or absolute. Labels: short, plain words, in the language of the reader. JSON without comments.
+One file per project: `<folder>/.claude/wiring.json`, committed with the project. For a work folder: `<dir>/wiring/wiring.json`, not committed. Paths are relative to the root of the git repository, or absolute. Labels: short, plain words, in the language of the reader. JSON without comments.
 
 ```yaml
 title: page title                    # required
